@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/ar_object.dart';
 import '../models/gps_metadata.dart';
 import 'ar_3d_math.dart';
+import 'museum_meshes.dart';
 
 /// Paints all placed AR objects onto a [Canvas]. Used BOTH for the live 60fps
 /// camera/editor overlay AND for high-resolution offscreen JPEG compositing.
@@ -86,6 +87,17 @@ void _paintObject({
 }) {
   final alpha = obj.opacity.clamp(0.1, 1.0);
   switch (obj.type) {
+    case ArObjectType.valdiviaVenus:
+    case ArObjectType.chorreraVessel:
+    case ArObjectType.mantenaSeat:
+      MuseumMeshes.paint(
+        canvas,
+        objSize,
+        obj.type,
+        orientation,
+        phase,
+        alpha,
+      );
     case ArObjectType.holoCube:
       _paintHoloCube3d(canvas, objSize, orientation, phase, alpha);
     case ArObjectType.crystal:

@@ -10,6 +10,7 @@ enum ArObjectType {
     icon: Icons.person_outline,
     accentColor: Color(0xFFB88A65),
     is3dMesh: true,
+    isCultural: true,
     defaultScale: 1.2,
   ),
 
@@ -19,6 +20,7 @@ enum ArObjectType {
     icon: Icons.account_balance_outlined,
     accentColor: Color(0xFFB47750),
     is3dMesh: true,
+    isCultural: true,
     defaultScale: 1.2,
   ),
 
@@ -28,6 +30,77 @@ enum ArObjectType {
     icon: Icons.event_seat,
     accentColor: Color(0xFF928B7F),
     is3dMesh: true,
+    isCultural: true,
+    defaultScale: 1.2,
+  ),
+
+  tolitaMask(
+    id: 'tolita_mask',
+    label: 'Máscara de oro',
+    icon: Icons.face_outlined,
+    accentColor: Color(0xFFD4AF37),
+    is3dMesh: true,
+    isCultural: true,
+    defaultScale: 1.2,
+  ),
+
+  jamaFigure(
+    id: 'jama_figure',
+    label: 'Figura ceremonial',
+    icon: Icons.accessibility_new,
+    accentColor: Color(0xFFAD7955),
+    is3dMesh: true,
+    isCultural: true,
+    defaultScale: 1.2,
+  ),
+
+  valdiviaBowl(
+    id: 'valdivia_bowl',
+    label: 'Cuenco Valdivia',
+    icon: Icons.restaurant_outlined,
+    accentColor: Color(0xFF996B49),
+    is3dMesh: true,
+    isCultural: true,
+    defaultScale: 1.2,
+  ),
+
+  chorreraWhistle(
+    id: 'chorrera_whistle',
+    label: 'Botella silbato',
+    icon: Icons.music_note_outlined,
+    accentColor: Color(0xFFBC8965),
+    is3dMesh: true,
+    isCultural: true,
+    defaultScale: 1.2,
+  ),
+
+  chorreraAnimal(
+    id: 'chorrera_animal',
+    label: 'Figura zoomorfa',
+    icon: Icons.pets,
+    accentColor: Color(0xFF987453),
+    is3dMesh: true,
+    isCultural: true,
+    defaultScale: 1.2,
+  ),
+
+  tolitaOrnament(
+    id: 'tolita_ornament',
+    label: 'Ornamento de oro',
+    icon: Icons.diamond_outlined,
+    accentColor: Color(0xFFC9A227),
+    is3dMesh: true,
+    isCultural: true,
+    defaultScale: 1.1,
+  ),
+
+  mantenaVessel(
+    id: 'mantena_vessel',
+    label: 'Vasija antropomorfa',
+    icon: Icons.account_balance_outlined,
+    accentColor: Color(0xFF77736A),
+    is3dMesh: true,
+    isCultural: true,
     defaultScale: 1.2,
   ),
 
@@ -112,6 +185,7 @@ enum ArObjectType {
     required this.accentColor,
     required this.is3dMesh,
     required this.defaultScale,
+    this.isCultural = false,
   });
 
   final String id;
@@ -121,12 +195,11 @@ enum ArObjectType {
   final bool is3dMesh;
   final double defaultScale;
 
-  /// Identifica los objetos que pertenecen al museo.
-  bool get isMuseumPiece {
-    return this == ArObjectType.valdiviaVenus ||
-        this == ArObjectType.chorreraVessel ||
-        this == ArObjectType.mantenaSeat;
-  }
+  /// Indica si el objeto pertenece al museo.
+  final bool isCultural;
+
+  /// Identifica las piezas culturales.
+  bool get isMuseumPiece => isCultural;
 
   /// Devuelve únicamente los modelos culturales.
   static List<ArObjectType> get museumObjects {
@@ -135,7 +208,7 @@ enum ArObjectType {
 
   /// Busca un objeto mediante su identificador.
   static ArObjectType? fromId(String? id) {
-    if (id == null) return null;
+    if (id == null || id.isEmpty) return null;
 
     for (final value in ArObjectType.values) {
       if (value.id == id) return value;
@@ -145,8 +218,10 @@ enum ArObjectType {
   }
 }
 
-/// Orientación del dispositivo obtenida mediante
-/// el acelerómetro y el giroscopio.
+// ORIENTACIÓN DEL DISPOSITIVO
+
+/// Orientación obtenida mediante los sensores
+/// del dispositivo.
 class ArOrientation {
   const ArOrientation({this.pitch = 0.0, this.yaw = 0.0, this.roll = 0.0});
 
@@ -161,11 +236,13 @@ class ArOrientation {
 
   double get pitchDegrees => pitch * 180.0 / 3.141592653589793;
 
+  double get yawDegrees => yaw * 180.0 / 3.141592653589793;
+
   double get rollDegrees => roll * 180.0 / 3.141592653589793;
 }
 
-/// Representa un objeto colocado en la escena
-/// de realidad aumentada.
+// OBJETO COLOCADO EN LA ESCENA AR
+
 class PlacedArObject {
   const PlacedArObject({
     required this.instanceId,

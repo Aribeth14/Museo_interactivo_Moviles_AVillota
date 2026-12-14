@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/ar_object.dart';
 
-/// Compact floating toolbar shown when an AR object is selected, allowing easy
-/// scaling, rotation, custom label editing, and removal on both touch and desktop Web.
 class ArObjectControlsBar extends StatelessWidget {
   const ArObjectControlsBar({
     super.key,
@@ -15,97 +13,142 @@ class ArObjectControlsBar extends StatelessWidget {
     required this.onEditLabel,
     required this.onRemoveSelected,
     required this.onClearAll,
+    this.exhibitionMode = false,
+    this.autoRotate = true,
+    this.isNarrating = false,
+    this.onToggleAutoRotate,
+    this.onReset,
+    this.onShowInfo,
+    this.onNarrate,
+    this.onCompare,
   });
 
   final PlacedArObject selected;
-  final VoidCallback onScaleDown;
-  final VoidCallback onScaleUp;
-  final VoidCallback onRotateLeft;
-  final VoidCallback onRotateRight;
+  final VoidCallback onScaleDown, onScaleUp, onRotateLeft, onRotateRight;
   final VoidCallback? onEditLabel;
-  final VoidCallback onRemoveSelected;
-  final VoidCallback onClearAll;
+  final VoidCallback onRemoveSelected, onClearAll;
+  final bool exhibitionMode, autoRotate, isNarrating;
+  final VoidCallback? onToggleAutoRotate,
+      onReset,
+      onShowInfo,
+      onNarrate,
+      onCompare;
+  static const gold = Color(0xFFB49A70);
+  static const ivory = Color(0xFFEDE7DC);
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: selected.type.accentColor.withValues(alpha: 0.55),
+    final actions = <Widget>[
+      _action(Icons.remove, 'Reducir', onScaleDown),
+      _action(Icons.add, 'Ampliar', onScaleUp),
+      if (exhibitionMode) ...[
+        if (onToggleAutoRotate != null)
+          _action(
+            autoRotate ? Icons.pause : Icons.play_arrow,
+            autoRotate ? 'Pausar' : 'Girar',
+            onToggleAutoRotate!,
+          ),
+        if (onReset != null) _action(Icons.restart_alt, 'Reiniciar', onReset!),
+      ] else ...[
+        _action(Icons.rotate_left, 'Izquierda', onRotateLeft),
+        _action(Icons.rotate_right, 'Derecha', onRotateRight),
+        if (onEditLabel != null)
+          _action(Icons.text_fields, 'Etiqueta', onEditLabel!),
+        _action(Icons.delete_outline, 'Quitar', onRemoveSelected),
+        _action(Icons.layers_clear_outlined, 'Limpiar', onClearAll),
+      ],
+      if (onShowInfo != null)
+        _action(Icons.info_outline, 'Historia', onShowInfo!),
+      if (onNarrate != null)
+        _action(
+          isNarrating ? Icons.stop : Icons.volume_up_outlined,
+          isNarrating ? 'Detener' : 'Escuchar',
+          onNarrate!,
         ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _MiniAction(
-            icon: Icons.remove_circle_outline,
-            tooltip: 'Reducir tamaño',
-            onPressed: onScaleDown,
-          ),
-          _MiniAction(
-            icon: Icons.add_circle_outline,
-            tooltip: 'Aumentar tamaño',
-            onPressed: onScaleUp,
-          ),
-          _MiniAction(
-            icon: Icons.rotate_left,
-            tooltip: 'Rotar izquierda',
-            onPressed: onRotateLeft,
-          ),
-          _MiniAction(
-            icon: Icons.rotate_right,
-            tooltip: 'Rotar derecha',
-            onPressed: onRotateRight,
-          ),
-          if (onEditLabel != null)
-            _MiniAction(
-              icon: Icons.text_fields,
-              tooltip: 'Texto del objeto AR',
-              onPressed: onEditLabel!,
+      if (onCompare != null)
+        _action(Icons.compare_arrows, 'Comparar', onCompare!),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 5, 8, 3),
+        decoration: BoxDecoration(
+          color: const Color(0xFF242420),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: gold.withValues(alpha: 0.35)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    selected.type.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: ivory,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${(selected.scale * 100).round()}%',
+                  style: const TextStyle(color: gold, fontSize: 10),
+                ),
+              ],
             ),
-          _MiniAction(
-            icon: Icons.delete_outline,
-            tooltip: 'Quitar objeto seleccionado',
-            color: const Color(0xFFF87171),
-            onPressed: onRemoveSelected,
-          ),
-          _MiniAction(
-            icon: Icons.layers_clear_outlined,
-            tooltip: 'Limpiar todos los objetos',
-            color: Colors.white70,
-            onPressed: onClearAll,
-          ),
-        ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final width = (constraints.maxWidth / actions.length)
+                    .clamp(54.0, 100.0)
+                    .toDouble();
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final action in actions)
+                        SizedBox(width: width, child: action),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
-}
 
-class _MiniAction extends StatelessWidget {
-  const _MiniAction({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.color = Colors.white,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      icon: Icon(icon, size: 20, color: color),
-      visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.all(6),
-      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+  Widget _action(IconData icon, String label, VoidCallback callback) {
+    return Tooltip(
+      message: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: callback,
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            height: 44,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 19, color: gold),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: ivory, fontSize: 9),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

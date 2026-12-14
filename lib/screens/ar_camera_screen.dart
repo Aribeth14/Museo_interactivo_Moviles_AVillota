@@ -18,6 +18,8 @@ import '../widgets/ar_interactive_stage.dart';
 import '../widgets/ar_object_controls_bar.dart';
 import '../widgets/gps_status_pill.dart';
 import 'ar_photo_editor_screen.dart';
+import '../services/museum_catalog_service.dart';
+import 'museum_detail_screen.dart';
 
 /// Live AR Camera viewfinder with 3D sensor-driven objects, interactive touch/mouse
 /// placement, perspective AR plane grid, live GPS HUD, and gallery import fallback.
@@ -55,7 +57,11 @@ class _ArCameraScreenState extends State<ArCameraScreen>
   CameraController? _controller;
   int _selectedCameraIndex = 0;
 
-  bool _isInitializingCamera = true;
+  bool _isInitializingCamera = false;
+  bool _exhibitionMode = true;
+  bool _autoRotate = true;
+  int _resetVersion = 0;
+  final _catalog = MuseumCatalogService();
   bool _isCapturing = false;
   String? _cameraError;
 
@@ -86,7 +92,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
           instanceId: 'museum_initial',
           type: initial,
           normalizedX: 0.5,
-          normalizedY: 0.32,
+          normalizedY: 0.5,
           scale: initial.defaultScale,
         ),
       ];
@@ -97,9 +103,138 @@ class _ArCameraScreenState extends State<ArCameraScreen>
       vsync: this,
       duration: const Duration(seconds: 7),
     )..repeat();
-    _initCamera();
+    if (initial == null) {
+      _addInitialMuseumPiece();
+    }
     _initSensors();
     _initGpsTracking();
+  }
+
+  void _toggleAutoRotate() {
+    setState(() => _autoRotate = !_autoRotate);
+  }
+
+  void _resetSelectedModel() {
+    final selected = _selectedObject;
+    if (selected == null) return;
+    setState(() {
+      _resetVersion++;
+      _arObjects = _arObjects
+          .map(
+            (obj) => obj.instanceId == selected.instanceId
+                ? obj.copyWith(
+                    normalizedX: 0.5,
+                    normalizedY: 0.5,
+                    scale: obj.type.defaultScale,
+                    rotationZ: 0.0,
+                  )
+                : obj,
+          )
+          .toList();
+    });
+  }
+
+  Future<void> _showSelectedInfo() async {
+    final piece = _catalog.getPieceByModelId(_selectedObject?.type.id);
+    if (piece == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF242420),
+      builder: (sheetContext) => SafeArea(
+        child: FractionallySizedBox(
+          heightFactor: 0.72,
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                piece.culture.toUpperCase(),
+                style: const TextStyle(
+                  color: Color(0xFFB49A70),
+                  letterSpacing: 2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                piece.name,
+                style: const TextStyle(fontSize: 26, color: Color(0xFFEDE7DC)),
+              ),
+              const SizedBox(height: 12),
+              Text('${piece.period} · ${piece.material}'),
+              const SizedBox(height: 16),
+              Text(piece.description),
+              const SizedBox(height: 16),
+              const Text(
+                'Características',
+                style: TextStyle(
+                  color: Color(0xFFB49A70),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(piece.characteristics),
+              const SizedBox(height: 16),
+              const Text(
+                '¿Sabías que?',
+                style: TextStyle(
+                  color: Color(0xFFB49A70),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(piece.funFact),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => MuseumDetailScreen(piece: piece),
+                    ),
+                  );
+                },
+                child: const Text('Ver ficha histórica completa'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _addInitialMuseumPiece() {
+    const type = ArObjectType.valdiviaVenus;
+    _arObjects = [
+      PlacedArObject(
+        instanceId: 'museum_initial',
+        type: type,
+        normalizedX: 0.5,
+        normalizedY: 0.5,
+        scale: type.defaultScale,
+      ),
+    ];
+    _selectedObjectId = 'museum_initial';
+  }
+
+  Future<void> _toggleExperience() async {
+    if (_isInitializingCamera || _isCapturing) return;
+    if (_exhibitionMode) {
+      setState(() => _exhibitionMode = false);
+      await _initCamera();
+    } else {
+      final previous = _controller;
+      setState(() {
+        _exhibitionMode = true;
+        final selected = _selectedObject;
+        if (selected != null) {
+          _arObjects = [selected.copyWith(normalizedX: 0.5, normalizedY: 0.5)];
+        } else {
+          _addInitialMuseumPiece();
+        }
+        _resetVersion++;
+        _controller = null;
+        _cameraError = null;
+      });
+      await previous?.dispose();
+    }
   }
 
   @override
@@ -114,17 +249,16 @@ class _ArCameraScreenState extends State<ArCameraScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final controller = _controller;
-    if (controller == null || !controller.value.isInitialized) return;
-
+    if (_exhibitionMode) return;
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused) {
-      controller.dispose();
+      final controller = _controller;
       _controller = null;
-    } else if (state == AppLifecycleState.resumed) {
-      if (_cameras.isNotEmpty) {
-        _startCameraController(_cameras[_selectedCameraIndex]);
-      }
+      controller?.dispose();
+    } else if (state == AppLifecycleState.resumed &&
+        !_isInitializingCamera &&
+        _controller == null) {
+      _initCamera();
       _initGpsTracking();
     }
   }
@@ -300,17 +434,17 @@ class _ArCameraScreenState extends State<ArCameraScreen>
   }
 
   void _addArObject(ArObjectType type) {
-    final offset = (_arObjects.length % 4) * 0.05;
+    final offset = _exhibitionMode ? 0.05 : (_arObjects.length % 4) * 0.05;
     final id = 'ar_${_objectCounter++}';
     final placed = PlacedArObject(
       instanceId: id,
       type: type,
       normalizedX: (0.5 + offset - 0.05).clamp(0.2, 0.8),
-      normalizedY: (0.32 + offset - 0.05).clamp(0.2, 0.8),
+      normalizedY: (0.5 + offset - 0.05).clamp(0.2, 0.8),
       scale: type.defaultScale,
     );
     setState(() {
-      _arObjects = [..._arObjects, placed];
+      _arObjects = _exhibitionMode ? [placed] : [..._arObjects, placed];
       _selectedObjectId = id;
     });
   }
@@ -491,305 +625,324 @@ class _ArCameraScreenState extends State<ArCameraScreen>
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    final hasCamera = controller != null && controller.value.isInitialized;
+    final hasCamera =
+        !_exhibitionMode &&
+        controller != null &&
+        controller.value.isInitialized;
     final selected = _selectedObject;
 
     return Scaffold(
       backgroundColor: const Color(0xFF141412),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (hasCamera)
-            Center(child: CameraPreview(controller))
-          else if (_isInitializingCamera)
-            const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 12),
-                  Text(
-                    'Iniciando cámara AR...',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                ],
-              ),
-            )
-          else
-            Container(
-              decoration: const BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0, -0.2),
-                  radius: 1.1,
-                  colors: [Color(0xFF242420), Color(0xFF141412)],
-                ),
-              ),
-              child: Align(
-                alignment: const Alignment(0, -0.62),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _cameraError ?? 'Modo vista previa AR (sin cámara)',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 13,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: SizedBox(
+                height: constraints.maxHeight < 620
+                    ? 620
+                    : constraints.maxHeight,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        children: [
+                          _HudToggleButton(
+                            icon: Icons.screen_rotation_outlined,
+                            tooltip: 'Activar o pausar sensores',
+                            active: _sensorsEnabled,
+                            onPressed: () {
+                              setState(
+                                () => _sensorsEnabled = !_sensorsEnabled,
+                              );
+                              _initSensors();
+                            },
+                          ),
+                          if (!_exhibitionMode) ...[
+                            _HudToggleButton(
+                              icon: Icons.grid_4x4,
+                              tooltip: 'Cuadrícula AR',
+                              active: _showPlaneGrid,
+                              onPressed: () => setState(
+                                () => _showPlaneGrid = !_showPlaneGrid,
+                              ),
+                            ),
+                            _HudToggleButton(
+                              icon: Icons.cameraswitch_outlined,
+                              tooltip: 'Cambiar cámara',
+                              active: false,
+                              onPressed:
+                                  hasCamera &&
+                                      !_isInitializingCamera &&
+                                      _cameras.length > 1
+                                  ? _switchCamera
+                                  : null,
+                            ),
+                          ],
+                          Expanded(
+                            child: Center(
+                              child: GpsStatusPill(
+                                gps: _latestGps,
+                                isLoading: _isAcquiringGps,
+                                status: _gpsStatus,
+                                onTap: _handleGpsPillTap,
+                              ),
+                            ),
+                          ),
+                          if (!_exhibitionMode)
+                            _HudToggleButton(
+                              icon: Icons.museum_outlined,
+                              tooltip: 'Volver a exposición',
+                              active: false,
+                              onPressed: _isInitializingCamera || _isCapturing
+                                  ? null
+                                  : _toggleExperience,
+                            ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: ClipRect(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (_exhibitionMode)
+                              Container(
+                                decoration: const BoxDecoration(
+                                  gradient: RadialGradient(
+                                    center: Alignment(0, -0.3),
+                                    radius: 0.85,
+                                    colors: [
+                                      Color(0xFF393226),
+                                      Color(0xFF141412),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else if (hasCamera)
+                              Center(child: CameraPreview(controller))
+                            else if (_isInitializingCamera)
+                              const Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CircularProgressIndicator(),
+                                    SizedBox(height: 12),
+                                    Text(
+                                      'Iniciando cámara AR...',
+                                      style: TextStyle(color: Colors.white70),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else
+                              const ColoredBox(color: Color(0xFF141412)),
+
+                            Positioned.fill(
+                              child: AnimatedBuilder(
+                                animation: _animController,
+                                builder: (context, _) {
+                                  return ArInteractiveStage(
+                                    objects: _arObjects,
+                                    orientation: _orientation,
+                                    animationPhase: _animController.value,
+                                    selectedInstanceId: _selectedObjectId,
+                                    onSelect: (id) =>
+                                        setState(() => _selectedObjectId = id),
+                                    onUpdateObject: _updateArObject,
+                                    gps: _latestGps,
+                                    showPlaneGrid: _showPlaneGrid,
+                                    applyParallax: _sensorsEnabled,
+                                    exhibitionMode: _exhibitionMode,
+                                    autoRotate: _autoRotate,
+                                    resetVersion: _resetVersion,
+                                  );
+                                },
+                              ),
+                            ),
+
+                            if (!_exhibitionMode &&
+                                !hasCamera &&
+                                !_isInitializingCamera)
+                              Align(
+                                alignment: Alignment.topCenter,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _cameraError ?? 'Cámara no disponible',
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    TextButton(
+                                      onPressed: _initCamera,
+                                      child: const Text('Reintentar cámara'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 10,
-                        children: [
-                          OutlinedButton.icon(
-                            onPressed: _initCamera,
-                            icon: const Icon(Icons.refresh, size: 18),
-                            label: const Text('Reintentar'),
+                    ),
+                    if (_exhibitionMode)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 3),
+                        child: Text(
+                          'Desliza para girar · Pellizca para ampliar',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Color(0xFFAAA397),
                           ),
-                          FilledButton.icon(
-                            onPressed: _pickFromGallery,
-                            icon: const Icon(
-                              Icons.add_photo_alternate_outlined,
-                              size: 18,
+                        ),
+                      ),
+                    if (selected != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: ArObjectControlsBar(
+                          selected: selected,
+                          exhibitionMode: _exhibitionMode,
+                          autoRotate: _autoRotate,
+                          onToggleAutoRotate: _toggleAutoRotate,
+                          onReset: _resetSelectedModel,
+                          onShowInfo:
+                              _catalog.getPieceByModelId(selected.type.id) !=
+                                  null
+                              ? _showSelectedInfo
+                              : null,
+                          onScaleDown: () => _updateArObject(
+                            selected.copyWith(
+                              scale: (selected.scale - 0.15).clamp(0.35, 2.8),
                             ),
-                            label: const Text('Elegir foto y aplicar AR'),
+                          ),
+                          onScaleUp: () => _updateArObject(
+                            selected.copyWith(
+                              scale: (selected.scale + 0.15).clamp(0.35, 2.8),
+                            ),
+                          ),
+                          onRotateLeft: () => _updateArObject(
+                            selected.copyWith(
+                              rotationZ: selected.rotationZ - 0.2,
+                            ),
+                          ),
+                          onRotateRight: () => _updateArObject(
+                            selected.copyWith(
+                              rotationZ: selected.rotationZ + 0.2,
+                            ),
+                          ),
+                          onEditLabel:
+                              (selected.type == ArObjectType.gpsPin ||
+                                  selected.type == ArObjectType.hudCard)
+                              ? _editSelectedLabel
+                              : null,
+                          onRemoveSelected: _removeSelectedObject,
+                          onClearAll: () => setState(() {
+                            _arObjects = [];
+                            _selectedObjectId = null;
+                          }),
+                        ),
+                      ),
+                    ArCatalogBar(
+                      onAddObject: _addArObject,
+                      activeTypes: _arObjects.map((o) => o.type).toSet(),
+                    ),
+                    const SizedBox(height: 4),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _HudToggleButton(
+                            icon: Icons.add_photo_alternate_outlined,
+                            tooltip: 'Importar foto y sobreponer AR',
+                            active: false,
+                            size: 40,
+                            onPressed: _pickFromGallery,
+                          ),
+                          if (_exhibitionMode)
+                            TextButton.icon(
+                              onPressed: _toggleExperience,
+                              icon: const Icon(Icons.camera_alt_outlined),
+                              label: const Text('Abrir cámara'),
+                            )
+                          else
+                            GestureDetector(
+                              onTap: hasCamera && !_isCapturing
+                                  ? _capturePhoto
+                                  : null,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 140),
+                                width: 52,
+                                height: 52,
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: hasCamera
+                                        ? const Color(0xFFB49A70)
+                                        : Colors.white30,
+                                    width: 4,
+                                  ),
+                                ),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: _isCapturing
+                                        ? Colors.white54
+                                        : (hasCamera
+                                              ? Colors.white
+                                              : Colors.white24),
+                                  ),
+                                  child: _isCapturing
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(18),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.5,
+                                            color: Colors.black,
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          GestureDetector(
+                            onTap: widget.onOpenGallery,
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              clipBehavior: Clip.antiAlias,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.6),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFFB49A70)
+                                      .withValues(alpha: 0.5),
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: widget.latestPhoto != null
+                                  ? widget.storageService.buildPhotoImage(
+                                      widget.latestPhoto!,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : const Icon(
+                                      Icons.photo_library_outlined,
+                                      color: Colors.white,
+                                      size: 22,
+                                    ),
+                            ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-          // Live interactive 3D AR Object Overlay Layer
-          Positioned.fill(
-            child: AnimatedBuilder(
-              animation: _animController,
-              builder: (context, _) {
-                return ArInteractiveStage(
-                  objects: _arObjects,
-                  orientation: _orientation,
-                  animationPhase: _animController.value,
-                  selectedInstanceId: _selectedObjectId,
-                  onSelect: (id) => setState(() => _selectedObjectId = id),
-                  onUpdateObject: _updateArObject,
-                  gps: _latestGps,
-                  showPlaneGrid: _showPlaneGrid,
-                  applyParallax: _sensorsEnabled,
-                );
-              },
-            ),
-          ),
-
-          // Top HUD bar: Sensors toggle, AR Grid toggle, GPS Pill, Switch Camera
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    _HudToggleButton(
-                      icon: Icons.screen_rotation_outlined,
-                      tooltip: _sensorsEnabled
-                          ? 'Sensores 3D AR activos'
-                          : 'Sensores 3D AR pausados',
-                      active: _sensorsEnabled,
-                      onPressed: () {
-                        setState(() => _sensorsEnabled = !_sensorsEnabled);
-                        _initSensors();
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                    _HudToggleButton(
-                      icon: Icons.grid_4x4,
-                      tooltip: 'Cuadrícula de plano AR',
-                      active: _showPlaneGrid,
-                      onPressed: () =>
-                          setState(() => _showPlaneGrid = !_showPlaneGrid),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Center(
-                        child: GpsStatusPill(
-                          gps: _latestGps,
-                          isLoading: _isAcquiringGps,
-                          status: _gpsStatus,
-                          onTap: _handleGpsPillTap,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _HudToggleButton(
-                      icon: Icons.cameraswitch_outlined,
-                      tooltip: 'Cambiar cámara',
-                      active: false,
-                      onPressed: _cameras.length > 1 ? _switchCamera : null,
                     ),
                   ],
                 ),
               ),
-            ),
-          ),
-
-          // Bottom controls: Selected object mini-bar + AR Object Catalog + Capture Row
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.only(top: 10, bottom: 14),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.72),
-                    Colors.black.withValues(alpha: 0.94),
-                  ],
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (selected != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: ArObjectControlsBar(
-                        selected: selected,
-                        onScaleDown: () => _updateArObject(
-                          selected.copyWith(
-                            scale: (selected.scale - 0.15).clamp(0.35, 2.8),
-                          ),
-                        ),
-                        onScaleUp: () => _updateArObject(
-                          selected.copyWith(
-                            scale: (selected.scale + 0.15).clamp(0.35, 2.8),
-                          ),
-                        ),
-                        onRotateLeft: () => _updateArObject(
-                          selected.copyWith(
-                            rotationZ: selected.rotationZ - 0.2,
-                          ),
-                        ),
-                        onRotateRight: () => _updateArObject(
-                          selected.copyWith(
-                            rotationZ: selected.rotationZ + 0.2,
-                          ),
-                        ),
-                        onEditLabel:
-                            (selected.type == ArObjectType.gpsPin ||
-                                selected.type == ArObjectType.hudCard)
-                            ? _editSelectedLabel
-                            : null,
-                        onRemoveSelected: _removeSelectedObject,
-                        onClearAll: () => setState(() {
-                          _arObjects = [];
-                          _selectedObjectId = null;
-                        }),
-                      ),
-                    ),
-                  ArCatalogBar(
-                    onAddObject: _addArObject,
-                    activeTypes: _arObjects.map((o) => o.type).toSet(),
-                  ),
-                  const SizedBox(height: 14),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _HudToggleButton(
-                          icon: Icons.add_photo_alternate_outlined,
-                          tooltip: 'Importar foto y sobreponer AR',
-                          active: false,
-                          size: 48,
-                          onPressed: _pickFromGallery,
-                        ),
-                        GestureDetector(
-                          onTap: hasCamera && !_isCapturing
-                              ? _capturePhoto
-                              : null,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 140),
-                            width: 76,
-                            height: 76,
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: hasCamera
-                                    ? const Color(0xFFB49A70)
-                                    : Colors.white30,
-                                width: 4,
-                              ),
-                            ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: _isCapturing
-                                    ? Colors.white54
-                                    : (hasCamera
-                                          ? Colors.white
-                                          : Colors.white24),
-                              ),
-                              child: _isCapturing
-                                  ? const Padding(
-                                      padding: EdgeInsets.all(18),
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                        color: Colors.black,
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: widget.onOpenGallery,
-                          child: Container(
-                            width: 48,
-                            height: 48,
-                            clipBehavior: Clip.antiAlias,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.6),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFFB49A70)
-                                    .withValues(alpha: 0.5),
-                                width: 1.5,
-                              ),
-                            ),
-                            child: widget.latestPhoto != null
-                                ? widget.storageService.buildPhotoImage(
-                                    widget.latestPhoto!,
-                                    fit: BoxFit.cover,
-                                  )
-                                : const Icon(
-                                    Icons.photo_library_outlined,
-                                    color: Colors.white,
-                                    size: 22,
-                                  ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }

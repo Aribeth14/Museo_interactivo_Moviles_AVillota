@@ -77,7 +77,8 @@ class ArScenePainter extends CustomPainter {
         oldDelegate.animationPhase != animationPhase ||
         oldDelegate.selectedInstanceId != selectedInstanceId ||
         oldDelegate.showSelectionReticle != showSelectionReticle ||
-        oldDelegate.gps != gps;
+        oldDelegate.gps != gps ||
+        oldDelegate.applyParallax != applyParallax;
   }
 }
 
@@ -94,6 +95,13 @@ void _paintObject({
     case ArObjectType.valdiviaVenus:
     case ArObjectType.chorreraVessel:
     case ArObjectType.mantenaSeat:
+    case ArObjectType.tolitaMask:
+    case ArObjectType.jamaFigure:
+    case ArObjectType.valdiviaBowl:
+    case ArObjectType.chorreraWhistle:
+    case ArObjectType.chorreraAnimal:
+    case ArObjectType.tolitaOrnament:
+    case ArObjectType.mantenaVessel:
       MuseumMeshes.paint(canvas, objSize, obj.type, orientation, phase, alpha);
     case ArObjectType.holoCube:
       _paintHoloCube3d(canvas, objSize, orientation, phase, alpha);

@@ -112,6 +112,7 @@ class MuseumCatalogService {
       region: 'Esmeraldas y costa sur de Colombia',
       historicalDate: 'Contexto cultural: 400 a. C.–400 d. C.',
       image: 'assets/museum/tolita.jpg',
+      modelId: 'tolita_mask',
 
       description:
           'Las máscaras metálicas asociadas con La Tolita forman parte '
@@ -161,6 +162,7 @@ class MuseumCatalogService {
       region: 'Norte de Manabí',
       historicalDate: 'Contexto cultural: Desarrollo Regional',
       image: 'assets/museum/jama.jpg',
+      modelId: 'jama_figure',
 
       description:
           'Las figuras ceremoniales de Jama-Coaque constituyen una '
@@ -257,6 +259,7 @@ class MuseumCatalogService {
       region: 'Costa ecuatoriana',
       historicalDate: 'Contexto cultural: Formativo temprano',
       image: 'assets/museum/valdivia_cuenco.jpg',
+      modelId: 'valdivia_bowl',
 
       description:
           'Los cuencos de cerámica permiten conocer una dimensión '
@@ -357,6 +360,7 @@ class MuseumCatalogService {
       region: 'Costa ecuatoriana',
       historicalDate: 'Contexto cultural: 1100–300 a. C.',
       image: 'assets/museum/chorrera_silbato.jpg',
+      modelId: 'chorrera_whistle',
 
       description:
           'Las botellas silbato constituyen una expresión de '
@@ -407,6 +411,7 @@ class MuseumCatalogService {
       region: 'Costa ecuatoriana',
       historicalDate: 'Contexto cultural: 1100–300 a. C.',
       image: 'assets/museum/chorrera_animal.jpg',
+      modelId: 'chorrera_animal',
 
       description:
           'Las figuras zoomorfas son representaciones artísticas '
@@ -511,6 +516,7 @@ class MuseumCatalogService {
       region: 'Costa norte del Ecuador',
       historicalDate: 'Contexto cultural: 400 a. C.–400 d. C.',
       image: 'assets/museum/tolita_oro.jpg',
+      modelId: 'tolita_ornament',
 
       description:
           'Los ornamentos metálicos de La Tolita muestran '
@@ -737,6 +743,7 @@ class MuseumCatalogService {
       region: 'Costa ecuatoriana',
       historicalDate: 'Contexto cultural: 700–1500 d. C.',
       image: 'assets/museum/mantena_vasija.jpg',
+      modelId: 'mantena_vessel',
 
       description:
           'Las vasijas antropomorfas son recipientes '

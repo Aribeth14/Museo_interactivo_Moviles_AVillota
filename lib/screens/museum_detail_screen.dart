@@ -1,49 +1,53 @@
-
 import 'package:material_ui/material_ui.dart';
+
 import '../models/museum_piece.dart';
+import '../services/museum_experience_service.dart';
+import 'home_screen.dart';
 
 class MuseumDetailScreen extends StatelessWidget {
-  const MuseumDetailScreen({
-    super.key,
-    required this.piece,
-  });
+  const MuseumDetailScreen({super.key, required this.piece});
 
   final MuseumPiece piece;
 
-  static const Color background = Color(0xFF141412);
   static const Color gold = Color(0xFFB49A70);
   static const Color ivory = Color(0xFFEDE7DC);
+  static const Color background = Color(0xFF141412);
+  static const Color surface = Color(0xFF242420);
+  static const Color muted = Color(0xFF928B7F);
 
   @override
   Widget build(BuildContext context) {
+    final experience = MuseumExperienceService();
+    final model = experience.getInteractiveModel(piece);
+    final hasModel = experience.canExploreInAr(piece);
+
     return Scaffold(
       backgroundColor: background,
       appBar: AppBar(
         backgroundColor: background,
         foregroundColor: ivory,
+        centerTitle: true,
         title: const Text(
           'PATRIMONIO CULTURAL',
-          style: TextStyle(
-            fontSize: 12,
-            letterSpacing: 3,
-          ),
+          style: TextStyle(fontSize: 13, letterSpacing: 2, color: gold),
         ),
       ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 320,
+            Container(
               width: double.infinity,
+              height: 320,
+              color: surface,
               child: Image.asset(
                 piece.image,
                 fit: BoxFit.contain,
-                errorBuilder: (_, error, stack) {
+                errorBuilder: (context, error, stackTrace) {
                   return const Center(
                     child: Icon(
-                      Icons.image_not_supported_outlined,
-                      size: 70,
+                      Icons.account_balance_outlined,
+                      size: 80,
                       color: gold,
                     ),
                   );
@@ -60,7 +64,8 @@ class MuseumDetailScreen extends StatelessWidget {
                     style: const TextStyle(
                       color: gold,
                       fontSize: 12,
-                      letterSpacing: 4,
+                      letterSpacing: 3,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -68,61 +73,159 @@ class MuseumDetailScreen extends StatelessWidget {
                     piece.name,
                     style: const TextStyle(
                       fontFamily: 'serif',
-                      fontSize: 36,
-                      height: 1.1,
+                      fontSize: 34,
+                      height: 1.15,
                       color: ivory,
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  const Divider(
-                    color: Color(0xFF504B42),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'PERIODO HISTÓRICO',
-                    style: TextStyle(
-                      color: gold,
-                      fontSize: 11,
-                      letterSpacing: 2,
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    piece.period,
-                    style: const TextStyle(
-                      color: ivory,
-                      fontSize: 18,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: gold),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      'Periodo ${piece.period}',
+                      style: const TextStyle(color: gold, fontSize: 12),
                     ),
                   ),
                   const SizedBox(height: 28),
+                  const Divider(color: muted),
+                  const SizedBox(height: 20),
                   const Text(
-                    'Acerca de la pieza',
+                    'SOBRE LA PIEZA',
                     style: TextStyle(
-                      fontFamily: 'serif',
-                      fontSize: 26,
-                      color: ivory,
+                      color: gold,
+                      fontSize: 12,
+                      letterSpacing: 2,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Text(
                     piece.description,
                     style: const TextStyle(
+                      color: ivory,
                       fontSize: 16,
                       height: 1.7,
-                      color: Color(0xFFAAA397),
                     ),
                   ),
                   const SizedBox(height: 30),
-                  const Divider(
-                    color: Color(0xFF504B42),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: gold.withValues(alpha: 0.35)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          hasModel
+                              ? Icons.view_in_ar
+                              : Icons.menu_book_outlined,
+                          color: gold,
+                          size: 32,
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          hasModel
+                              ? 'Una mirada tridimensional'
+                              : 'Exploración educativa',
+                          style: const TextStyle(
+                            color: ivory,
+                            fontSize: 21,
+                            fontFamily: 'serif',
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          experience.getExperienceMessage(piece),
+                          style: const TextStyle(
+                            color: muted,
+                            fontSize: 14,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        if (model != null) ...[
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: gold,
+                                foregroundColor: background,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 17,
+                                  horizontal: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ),
+                              icon: const Icon(Icons.view_in_ar),
+                              label: const Text(
+                                'Explorar en realidad aumentada',
+                                textAlign: TextAlign.center,
+                              ),
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        HomeScreen(initialObjectType: model),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Recreación digital con fines educativos. '
+                            'No corresponde a una réplica arqueológica exacta.',
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 11,
+                              height: 1.5,
+                            ),
+                          ),
+                        ] else
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: gold,
+                                side: const BorderSide(color: gold),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.collections_bookmark_outlined,
+                              ),
+                              label: const Text('Continuar explorando'),
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'PATRIMONIO ANCESTRAL DEL ECUADOR',
-                    style: TextStyle(
-                      color: gold,
-                      fontSize: 10,
-                      letterSpacing: 2,
+                  const SizedBox(height: 32),
+                  const Center(
+                    child: Text(
+                      'MUSEO INTERACTIVO · ECUADOR',
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 10,
+                        letterSpacing: 2,
+                      ),
                     ),
                   ),
                 ],
@@ -134,4 +237,3 @@ class MuseumDetailScreen extends StatelessWidget {
     );
   }
 }
-

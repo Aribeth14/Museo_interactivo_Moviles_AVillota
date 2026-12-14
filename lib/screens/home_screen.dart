@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/ar_object.dart';
 import '../models/saved_photo.dart';
 import '../services/ar_overlay_renderer.dart';
 import '../services/ar_sensor_service.dart';
@@ -9,10 +10,10 @@ import '../services/photo_storage_service.dart';
 import 'ar_camera_screen.dart';
 import 'gallery_screen.dart';
 
-/// Root navigation shell switching between AR Camera and AR Photo Gallery.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
+    this.initialObjectType,
     this.locationService = const LocationService(),
     this.sensorService = const ArSensorService(),
     this.overlayRenderer = const ArOverlayRenderer(),
@@ -20,6 +21,7 @@ class HomeScreen extends StatefulWidget {
     this.storageService = const PhotoStorageService(),
   });
 
+  final ArObjectType? initialObjectType;
   final LocationService locationService;
   final ArSensorService sensorService;
   final ArOverlayRenderer overlayRenderer;
@@ -35,6 +37,10 @@ class _HomeScreenState extends State<HomeScreen> {
   List<SavedPhoto> _photos = const [];
   bool _isLoadingGallery = true;
 
+  static const Color gold = Color(0xFFB49A70);
+  static const Color ivory = Color(0xFFEDE7DC);
+  static const Color background = Color(0xFF141412);
+
   @override
   void initState() {
     super.initState();
@@ -43,12 +49,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadPhotos() async {
     setState(() => _isLoadingGallery = true);
-    final loaded = await widget.storageService.loadSavedPhotos();
-    if (!mounted) return;
-    setState(() {
-      _photos = loaded;
-      _isLoadingGallery = false;
-    });
+
+    try {
+      final loaded = await widget.storageService.loadSavedPhotos();
+
+      if (!mounted) return;
+
+      setState(() {
+        _photos = loaded;
+        _isLoadingGallery = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() => _isLoadingGallery = false);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo cargar la galería.')),
+      );
+    }
   }
 
   void _handlePhotoSaved(SavedPhoto saved) {
@@ -58,20 +77,41 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _handleDeletePhoto(SavedPhoto photo) async {
-    await widget.storageService.deletePhoto(photo);
-    if (!mounted) return;
-    setState(() {
-      _photos = _photos.where((item) => item.id != photo.id).toList();
-    });
+    try {
+      await widget.storageService.deletePhoto(photo);
+
+      if (!mounted) return;
+
+      setState(() {
+        _photos = _photos.where((item) => item.id != photo.id).toList();
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo eliminar la fotografía.')),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: background,
+      appBar: AppBar(
+        backgroundColor: background,
+        foregroundColor: ivory,
+        title: Text(
+          _selectedIndex == 0 ? 'EXPERIENCIA AR' : 'MI COLECCIÓN',
+          style: const TextStyle(fontSize: 14, letterSpacing: 2, color: gold),
+        ),
+        centerTitle: true,
+      ),
       body: IndexedStack(
         index: _selectedIndex,
         children: [
           ArCameraScreen(
+            initialObjectType: widget.initialObjectType,
             locationService: widget.locationService,
             sensorService: widget.sensorService,
             overlayRenderer: widget.overlayRenderer,
@@ -92,29 +132,34 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: background,
+        indicatorColor: gold.withValues(alpha: 0.25),
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
-          if (index == 1) _loadPhotos();
+
+          if (index == 1) {
+            _loadPhotos();
+          }
         },
         destinations: [
           const NavigationDestination(
-            icon: Icon(Icons.view_in_ar_outlined),
-            selectedIcon: Icon(Icons.view_in_ar),
-            label: 'Cámara AR',
+            icon: Icon(Icons.view_in_ar_outlined, color: ivory),
+            selectedIcon: Icon(Icons.view_in_ar, color: gold),
+            label: 'Explorar AR',
           ),
           NavigationDestination(
             icon: Badge(
               isLabelVisible: _photos.isNotEmpty,
               label: Text('${_photos.length}'),
-              child: const Icon(Icons.photo_library_outlined),
+              child: const Icon(Icons.photo_library_outlined, color: ivory),
             ),
             selectedIcon: Badge(
               isLabelVisible: _photos.isNotEmpty,
               label: Text('${_photos.length}'),
-              child: const Icon(Icons.photo_library),
+              child: const Icon(Icons.photo_library, color: gold),
             ),
-            label: 'Galería',
+            label: 'Mi colección',
           ),
         ],
       ),

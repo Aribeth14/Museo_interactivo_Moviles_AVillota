@@ -24,6 +24,7 @@ import 'ar_photo_editor_screen.dart';
 class ArCameraScreen extends StatefulWidget {
   const ArCameraScreen({
     super.key,
+    this.initialObjectType,
     required this.locationService,
     required this.sensorService,
     required this.overlayRenderer,
@@ -34,6 +35,7 @@ class ArCameraScreen extends StatefulWidget {
     required this.onOpenGallery,
   });
 
+  final ArObjectType? initialObjectType;
   final LocationService locationService;
   final ArSensorService sensorService;
   final ArOverlayRenderer overlayRenderer;
@@ -57,21 +59,12 @@ class _ArCameraScreenState extends State<ArCameraScreen>
   bool _isCapturing = false;
   String? _cameraError;
 
-  // AR scene state: starts with a floating 3D Holo Cube ready to explore.
-  List<PlacedArObject> _arObjects = const [
-    PlacedArObject(
-      instanceId: 'ar_initial_cube',
-      type: ArObjectType.holoCube,
-      normalizedX: 0.5,
-      normalizedY: 0.44,
-      scale: 1.0,
-    ),
-  ];
-  String? _selectedObjectId = 'ar_initial_cube';
+  List<PlacedArObject> _arObjects = const [];
+  String? _selectedObjectId;
   int _objectCounter = 1;
 
   bool _sensorsEnabled = true;
-  bool _showPlaneGrid = true;
+  bool _showPlaneGrid = false;
   ArOrientation _orientation = const ArOrientation();
   StreamSubscription<ArOrientation>? _sensorSubscription;
 
@@ -86,6 +79,19 @@ class _ArCameraScreenState extends State<ArCameraScreen>
   @override
   void initState() {
     super.initState();
+    final initial = widget.initialObjectType;
+    if (initial != null && initial.isMuseumPiece) {
+      _arObjects = [
+        PlacedArObject(
+          instanceId: 'museum_initial',
+          type: initial,
+          normalizedX: 0.5,
+          normalizedY: 0.44,
+          scale: initial.defaultScale,
+        ),
+      ];
+      _selectedObjectId = 'museum_initial';
+    }
     WidgetsBinding.instance.addObserver(this);
     _animController = AnimationController(
       vsync: this,
@@ -138,13 +144,12 @@ class _ArCameraScreenState extends State<ArCameraScreen>
       return;
     }
 
-    _sensorSubscription = widget.sensorService.orientationStream().listen(
-      (orientation) {
-        if (!mounted || !_sensorsEnabled) return;
-        setState(() => _orientation = orientation);
-      },
-      onError: (_) {},
-    );
+    _sensorSubscription = widget.sensorService.orientationStream().listen((
+      orientation,
+    ) {
+      if (!mounted || !_sensorsEnabled) return;
+      setState(() => _orientation = orientation);
+    }, onError: (_) {});
   }
 
   Future<void> _initCamera() async {
@@ -161,7 +166,8 @@ class _ArCameraScreenState extends State<ArCameraScreen>
         setState(() {
           _cameras = const [];
           _isInitializingCamera = false;
-          _cameraError = 'Sin cámara detectada. Puedes importar una foto para aplicar AR.';
+          _cameraError =
+              'Sin cámara detectada. Puedes importar una foto para aplicar AR.';
         });
         return;
       }
@@ -305,9 +311,12 @@ class _ArCameraScreenState extends State<ArCameraScreen>
   void _removeSelectedObject() {
     if (_selectedObjectId == null) return;
     setState(() {
-      _arObjects =
-          _arObjects.where((o) => o.instanceId != _selectedObjectId).toList();
-      _selectedObjectId = _arObjects.isNotEmpty ? _arObjects.last.instanceId : null;
+      _arObjects = _arObjects
+          .where((o) => o.instanceId != _selectedObjectId)
+          .toList();
+      _selectedObjectId = _arObjects.isNotEmpty
+          ? _arObjects.last.instanceId
+          : null;
     });
   }
 
@@ -705,7 +714,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: hasCamera
-                                    ? const Color(0xFF00E5FF)
+                                    ? const Color(0xFFB49A70)
                                     : Colors.white30,
                                 width: 4,
                               ),
@@ -741,9 +750,8 @@ class _ArCameraScreenState extends State<ArCameraScreen>
                               color: Colors.black.withValues(alpha: 0.6),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color(
-                                  0xFF00E5FF,
-                                ).withValues(alpha: 0.5),
+                                color: const Color(0xFFB49A70)
+                                    .withValues(alpha: 0.5),
                                 width: 1.5,
                               ),
                             ),
@@ -793,12 +801,12 @@ class _HudToggleButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: active
-            ? const Color(0xFF00E5FF).withValues(alpha: 0.24)
+            ? const Color(0xFFB49A70).withValues(alpha: 0.24)
             : Colors.black.withValues(alpha: 0.58),
         shape: CircleBorder(
           side: BorderSide(
             color: active
-                ? const Color(0xFF00E5FF)
+                ? const Color(0xFFB49A70)
                 : Colors.white.withValues(alpha: 0.18),
           ),
         ),
@@ -813,7 +821,7 @@ class _HudToggleButton extends StatelessWidget {
               size: 20,
               color: onPressed == null
                   ? Colors.white30
-                  : (active ? const Color(0xFF00E5FF) : Colors.white),
+                  : (active ? const Color(0xFFB49A70) : Colors.white),
             ),
           ),
         ),

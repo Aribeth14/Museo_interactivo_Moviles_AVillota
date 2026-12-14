@@ -1,83 +1,54 @@
-﻿# Museo Interactivo
+# Museo Ancestral
 
-Propuesta de una app Flutter para recorrer un museo desde el celular. El visitante podrá explorar las piezas por sala, consultar sus fichas y, en algunas exhibiciones, abrir una vista con cámara para interactuar con una representación digital de la pieza.
+[Ver la demostración completa en YouTube](https://www.youtube.com/watch?v=Z07_u6wGGyg) · [Ir al minuto 3:02](https://www.youtube.com/watch?v=Z07_u6wGGyg&t=182s)
 
-Este primer commit documenta la idea y toma como punto de partida [Fotos AR de Juan Pablo Zaldumbide](https://github.com/jzaldumbide/fotos_ar_flutter). La base incluye cámara, superposición de objetos 3D y galería de fotos. El catálogo del museo, las fichas y su integración con la cámara corresponden a etapas futuras.
+Museo Ancestral permite conocer el patrimonio arqueológico del Ecuador desde un celular, incluso sin conexión. El catálogo reúne **15 piezas de cinco culturas** y ofrece **10 modelos 3D** que se pueden observar en pantalla o superponer a la imagen de la cámara.
 
-## Análisis del problema
+## Recorrido por la aplicación
 
-- **Usuarios:** visitantes, especialmente familias y estudiantes que recorren el museo a su ritmo. El personal del museo prepara el contenido de las fichas.
-- **Necesidad:** identificar las piezas y entender su contexto durante el recorrido, incluso cuando hay poca conexión.
-- **Solución actual de referencia:** cartelas junto a las piezas y visitas guiadas con horarios definidos.
-- **Propuesta de valor:** reunir las fichas en un catálogo que se pueda consultar sin conexión y añadir una interacción visual opcional para piezas seleccionadas.
+<img align="right" src="docs/capturas/01-icono.png" width="114" alt="Icono dorado de Museo Ancestral en la pantalla de Android">
 
-| Alternativa | Ventaja | Limitación |
-| --- | --- | --- |
-| Códigos QR que abren fichas en una web | Se accede sin instalar una app y el museo puede actualizar el contenido de forma centralizada. | Requiere señalización física y, para una primera visita a la web, conexión. |
-| App Flutter con catálogo local y cámara opcional | Permite consultar las fichas sin conexión y reutilizar la cámara y la superposición 3D de la base. | Requiere instalar la app y publicar una versión nueva para actualizar el catálogo incluido. |
+Abre **Museo Ancestral** y elige una pieza en **Explorar colección**. También puedes entrar por el mapa y tocar una de las cinco salas virtuales para ver las piezas de Valdivia, Chorrera, La Tolita, Jama-Coaque o Manteña.
 
-Se elige la app Flutter para el prototipo porque permite recorrer el catálogo sin conexión y probar la interacción visual con el código que ya existe.
+<br clear="all">
 
-## Diseño propuesto
+| Inicio | Colección | Mapa del museo |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/02-inicio.png" width="220" alt="Portada con los accesos al museo"> | <img src="docs/capturas/03-catalogo.png" width="220" alt="Buscador y filtros por cultura"> | <img src="docs/capturas/04-mapa.png" width="220" alt="Plano de las cinco salas alrededor del patio"> |
 
-~~~mermaid
-flowchart TD
-    Inicio["Inicio"] --> Catalogo["Catálogo por salas"]
-    Catalogo --> Ficha["Ficha de la pieza"]
-    Local[("Almacenamiento local:  fichas JSON e imágenes")] --> Repositorio["Servicio de catálogo"]
-    Repositorio --> Catalogo
-    Repositorio --> Ficha
-    Ficha --> Vista["Vista interactiva opcional"]
-    Ficha --> Gestos["Vista 3D con gestos"]
-    Vista --> Permisos["Servicio de cámara y permisos"]
-    Permisos -->|Permiso concedido| Camara["API de cámara del dispositivo"]
-    Permisos -->|Permiso denegado| Gestos
-    Camara -->|Imagen en vivo| Render["Renderizador de superposición 3D"]
-    Sensor["Acelerómetro mediante sensors_plus"] -->|Inclinación, si está disponible| Render
-    Ficha -->|Modelo asociado| Render
-    Render -->|Imagen y objeto superpuesto| Vista
-~~~
+### Sala interactiva
 
-El catálogo se cargará desde los recursos incluidos con la app. La cámara y el acelerómetro se usarán en la vista interactiva. La primera versión funcionará sin una API remota y los gestos permitirán manipular el objeto si el dispositivo carece de sensor.
+En la ficha de una pieza con modelo 3D, selecciona **Explorar modelo 3D y AR**. Desliza para girar el objeto y pellizca para cambiar su tamaño. Con **Abrir cámara** puedes colocarlo sobre la escena, tomar una foto y consultarla en **Mi colección**.
 
-## Implementación incremental
+### Desafío cultural
 
-1. **Primer commit:** documentar el proyecto y conservar la app de fotografía AR como referencia técnica.
-2. **Catálogo:** crear un conjunto de fichas de ejemplo, organizarlas por sala y construir el flujo de inicio, catálogo y detalle.
-3. **Vista interactiva:** vincular una pieza de ejemplo con un objeto 3D, reutilizar la cámara e implementar el respaldo con gestos.
-4. **Validación:** ejecutar los cinco casos del museo en un dispositivo, registrar resultados y repetir las pruebas que requieran correcciones.
+<img align="left" src="docs/capturas/08-desafio.png" width="155" alt="Pregunta sobre las figuras Jama-Coaque con la respuesta correcta marcada">
 
-| Decisión | Alternativas | Elección y justificación | Consecuencia |
-| --- | --- | --- | --- |
-| Origen del catálogo | Archivos locales o API remota | JSON e imágenes locales para consultar las fichas sin internet. | Actualizar el contenido incluido implica distribuir una nueva versión. |
-| Interacción con piezas | Superposición 3D sobre la cámara o anclaje espacial con ARCore/ARKit | Reutilizar la superposición de la base para probar primero la interacción. | El objeto se dibuja sobre la vista de cámara y no queda anclado a la pieza física. |
-| Acceso a la cámara | Solicitar permiso al iniciar o al abrir la vista interactiva | Solicitarlo al abrir la vista, cuando el visitante conoce su propósito. | Hay que gestionar la denegación y ofrecer una vista 3D con gestos. |
+El desafío plantea diez preguntas sobre las culturas y las piezas del museo. Cada respuesta recibe retroalimentación inmediata. Al finalizar, la aplicación muestra la puntuación y recomienda qué culturas repasar.
 
-## Validación prevista
+<br clear="all">
 
-Los casos del museo se ejecutarán cuando se implementen los flujos correspondientes. La tabla queda como registro para completar con los resultados y volver a probar tras cada corrección.
+## Tecnología y permisos
 
-| Caso | Entrada o condición | Resultado esperado | Resultado observado | Corrección |
-| --- | --- | --- | --- | --- |
-| N1 · Catálogo | Activar modo avión y abrir una sala con fichas incluidas. | Aparecen las piezas y sus imágenes. | Pendiente | Pendiente |
-| N2 · Detalle | Seleccionar una pieza del catálogo. | Se muestra el nombre, la imagen y el contexto de la pieza elegida. | Pendiente | Pendiente |
-| N3 · Vista interactiva | Abrir una pieza con modelo, aceptar el permiso e inclinar el celular con acelerómetro. | Se muestra la cámara con el objeto superpuesto y este responde a la inclinación. | Pendiente | Pendiente |
-| E1 · Permiso denegado | Rechazar el permiso de cámara. | Se explica qué ocurrió y se ofrece la vista 3D con gestos. | Pendiente | Pendiente |
-| E2 · Pieza inexistente | Intentar abrir un identificador ausente del catálogo. | Aparece un mensaje claro y se puede volver al catálogo sin que la app se cierre. | Pendiente | Pendiente |
+La aplicación usa Flutter y Dart. El [servicio de catálogo](lib/services/museum_catalog_service.dart) proporciona las fichas desde el dispositivo. La pieza elegida determina el modelo y la orientación del teléfono modifica su perspectiva.
 
-## Reflexión
+| Recurso | Uso y alternativa |
+|---|---|
+| Cámara | Permite superponer objetos 3D. Si se deniega el permiso, se puede reintentar o importar una fotografía. |
+| Acelerómetro y giroscopio | Ajustan la vista al inclinar el dispositivo. Se pueden pausar los sensores y usar los controles táctiles. |
+| Ubicación | Permite registrar coordenadas en las fotos. Es opcional para recorrer el museo. |
 
-- **Dificultades previstas:** adaptar una base centrada en fotografía a un recorrido por salas y probar permisos y sensores en distintos dispositivos.
-- **Limitaciones iniciales:** catálogo pequeño, contenido incluido en la app y superposición 3D sin anclaje físico.
-- **Alternativas descartadas para el prototipo:** catálogo web por QR y anclaje con ARCore/ARKit. Se pueden reconsiderar cuando haya acceso a las salas y a dispositivos para probarlos.
-- **Mejoras futuras:** audioguías con transcripción, mayor accesibilidad y actualización del catálogo desde un servicio remoto con caché local.
-- **Conocimientos útiles para la prueba:** navegación en Flutter, lectura de JSON, manejo de permisos y sensores, y registro de casos normales y de error.
+## Ejecución en Android
 
-## Ejecutar la base
+Con Flutter, el SDK de Android y un dispositivo conectado con depuración USB, ejecuta desde la raíz del repositorio:
 
-Abre una terminal en la carpeta que contiene `pubspec.yaml` y ejecuta:
-
-~~~bash
+```bash
 flutter pub get
 flutter run
-~~~
+```
+
+Para ejecutar las pruebas usa `flutter test`. Para generar el APK usa `flutter build apk --release`.
+
+## Créditos
+
+Proyecto desarrollado por Aribeth Villota a partir de [Fotos AR de Juan Pablo Zaldumbide](https://github.com/jzaldumbide/fotos_ar_flutter).

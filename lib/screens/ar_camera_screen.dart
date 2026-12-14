@@ -151,12 +151,20 @@ class _ArCameraScreenState extends State<ArCameraScreen>
             children: [
               Text(
                 piece.culture.toUpperCase(),
-                style: const TextStyle(color: Museum.aqua, letterSpacing: 2),
+                style: const TextStyle(
+                  fontFamily: Museum.titleFont,
+                  color: Museum.aqua,
+                  letterSpacing: 2,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 piece.name,
-                style: const TextStyle(fontSize: 26, color: Color(0xFFEDE7DC)),
+                style: const TextStyle(
+                  fontFamily: Museum.titleFont,
+                  fontSize: 26,
+                  color: Color(0xFFEDE7DC),
+                ),
               ),
               const SizedBox(height: 12),
               Text('${piece.period} · ${piece.material}'),

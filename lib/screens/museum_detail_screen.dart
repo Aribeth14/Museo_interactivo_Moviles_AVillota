@@ -18,14 +18,15 @@ class MuseumDetailScreen extends StatelessWidget {
     final model = experience.getInteractiveModel(piece);
 
     return Scaffold(
-      backgroundColor: Museum.paper,
+      backgroundColor: Museum.ink,
       appBar: AppBar(
-        backgroundColor: Museum.paper,
-        foregroundColor: Museum.ink,
+        backgroundColor: Museum.ink,
+        foregroundColor: Museum.paper,
         centerTitle: true,
         title: const Text(
           'PATRIMONIO CULTURAL',
           style: TextStyle(
+            fontFamily: Museum.titleFont,
             fontSize: 13,
             letterSpacing: 2,
             color: Museum.emerald,
@@ -51,6 +52,7 @@ class MuseumDetailScreen extends StatelessWidget {
                         Text(
                           'CULTURA ${piece.culture.toUpperCase()}',
                           style: const TextStyle(
+                            fontFamily: Museum.titleFont,
                             color: Museum.emerald,
                             fontSize: 11,
                             letterSpacing: 2,
@@ -63,10 +65,10 @@ class MuseumDetailScreen extends StatelessWidget {
                         Text(
                           piece.name,
                           style: const TextStyle(
-                            fontFamily: 'serif',
+                            fontFamily: Museum.titleFont,
                             fontSize: 36,
                             height: 1.15,
-                            color: Museum.ink,
+                            color: Museum.paper,
                           ),
                         ),
 
@@ -84,7 +86,7 @@ class MuseumDetailScreen extends StatelessWidget {
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Museum.emerald,
-                                foregroundColor: Museum.paper,
+                                foregroundColor: Museum.ink,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 18,
                                   horizontal: 12,
@@ -125,7 +127,7 @@ class MuseumDetailScreen extends StatelessWidget {
                           const SizedBox(height: 20),
                         ],
 
-                        const Divider(color: Color(0xFFCCD6CE)),
+                        const Divider(color: Color(0xFF51452B)),
 
                         const SizedBox(height: 24),
 
@@ -195,6 +197,7 @@ class MuseumDetailScreen extends StatelessWidget {
                             'MUSEO INTERACTIVO · ECUADOR',
                             textAlign: TextAlign.center,
                             style: TextStyle(
+                              fontFamily: Museum.titleFont,
                               color: Museum.muted,
                               fontSize: 10,
                               letterSpacing: 2,
@@ -253,7 +256,7 @@ class MuseumDetailScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Museum.paper.withValues(alpha: 0.85),
+                  color: Museum.ink.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: Museum.emerald.withValues(alpha: 0.4),
@@ -267,7 +270,7 @@ class MuseumDetailScreen extends StatelessWidget {
                     SizedBox(width: 6),
                     Text(
                       'Ampliar',
-                      style: TextStyle(color: Museum.ink, fontSize: 11),
+                      style: TextStyle(color: Museum.paper, fontSize: 11),
                     ),
                   ],
                 ),
@@ -288,13 +291,17 @@ class MuseumDetailScreen extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          backgroundColor: Museum.paper,
+          backgroundColor: Museum.ink,
           appBar: AppBar(
-            backgroundColor: Museum.paper,
-            foregroundColor: Museum.ink,
+            backgroundColor: Museum.ink,
+            foregroundColor: Museum.paper,
             title: Text(
               piece.name,
-              style: const TextStyle(color: Museum.ink, fontSize: 16),
+              style: const TextStyle(
+                fontFamily: Museum.titleFont,
+                color: Museum.paper,
+                fontSize: 16,
+              ),
             ),
           ),
           body: Column(
@@ -312,7 +319,7 @@ class MuseumDetailScreen extends StatelessWidget {
                         errorBuilder: (_, error, stackTrace) {
                           return const Text(
                             'Imagen no disponible',
-                            style: TextStyle(color: Museum.ink),
+                            style: TextStyle(color: Museum.paper),
                           );
                         },
                       ),
@@ -371,7 +378,7 @@ class MuseumDetailScreen extends StatelessWidget {
 
           const SizedBox(height: 18),
 
-          const Divider(color: Color(0xFFCCD6CE), height: 1),
+          const Divider(color: Color(0xFF51452B), height: 1),
 
           const SizedBox(height: 18),
 
@@ -411,7 +418,7 @@ class MuseumDetailScreen extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            color: Museum.ink,
+            color: Museum.paper,
             fontSize: 14,
             height: 1.4,
             fontWeight: FontWeight.w500,
@@ -446,7 +453,7 @@ class MuseumDetailScreen extends StatelessWidget {
                 backgroundColor: Museum.emerald,
                 child: Text(
                   number,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: const TextStyle(color: Museum.ocean, fontSize: 13),
                 ),
               ),
 
@@ -456,8 +463,8 @@ class MuseumDetailScreen extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    color: Museum.ink,
-                    fontFamily: 'serif',
+                    color: Museum.paper,
+                    fontFamily: Museum.titleFont,
                     fontSize: 24,
                     height: 1.2,
                   ),
@@ -471,7 +478,7 @@ class MuseumDetailScreen extends StatelessWidget {
           Text(
             content,
             style: const TextStyle(
-              color: Museum.ink,
+              color: Museum.paper,
               fontSize: 15,
               height: 1.8,
             ),
@@ -479,7 +486,7 @@ class MuseumDetailScreen extends StatelessWidget {
 
           const SizedBox(height: 22),
 
-          const Divider(color: Color(0xFFCCD6CE), height: 1),
+          const Divider(color: Color(0xFF51452B), height: 1),
         ],
       ),
     );
@@ -494,7 +501,7 @@ class MuseumDetailScreen extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xffF7E6BF),
+        color: const Color(0xff302512),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Museum.emerald.withValues(alpha: 0.45)),
       ),
@@ -510,7 +517,7 @@ class MuseumDetailScreen extends StatelessWidget {
                 '¿Sabías que?',
                 style: TextStyle(
                   color: Museum.emerald,
-                  fontFamily: 'serif',
+                  fontFamily: Museum.titleFont,
                   fontSize: 23,
                 ),
               ),
@@ -522,7 +529,7 @@ class MuseumDetailScreen extends StatelessWidget {
           Text(
             piece.funFact,
             style: const TextStyle(
-              color: Museum.ink,
+              color: Museum.paper,
               fontSize: 15,
               height: 1.7,
             ),
@@ -543,7 +550,7 @@ class MuseumDetailScreen extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Museum.ocean,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -557,6 +564,7 @@ class MuseumDetailScreen extends StatelessWidget {
               Text(
                 'Fuente de consulta',
                 style: TextStyle(
+                  fontFamily: Museum.titleFont,
                   color: Museum.emerald,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -578,7 +586,7 @@ class MuseumDetailScreen extends StatelessWidget {
           SelectableText(
             source,
             style: const TextStyle(
-              color: Museum.ink,
+              color: Museum.paper,
               fontSize: 12,
               height: 1.5,
             ),

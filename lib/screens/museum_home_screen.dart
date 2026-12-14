@@ -3,205 +3,247 @@ import '../museum_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'museum_catalog_screen.dart';
+import 'museum_map_screen.dart';
 import 'home_screen.dart';
 import 'museum_quiz_screen.dart';
 import '../services/museum_catalog_service.dart';
 
 class MuseumHomeScreen extends StatelessWidget {
   const MuseumHomeScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     final catalog = MuseumCatalogService();
-    final pieces = catalog.getPieces();
     final stats = [
-      (pieces.length, 'Piezas'),
-      (catalog.getCultures().length, 'Culturas'),
-      (catalog.getInteractivePieces().length, 'Modelos 3D'),
+      (Icons.museum_outlined, catalog.getPieces().length, 'Piezas'),
+      (
+        Icons.account_balance_outlined,
+        catalog.getCultures().length,
+        'Culturas',
+      ),
+      (Icons.view_in_ar, catalog.getInteractivePieces().length, 'Modelos 3D'),
     ];
     return Scaffold(
+      backgroundColor: Colors.black,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.account_balance_outlined, color: Museum.emerald),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text('MUSEO  /  EC', style: Museum.caption),
-                    ),
-                    ExcludeSemantics(
-                      child: Text(
-                        '◇ ◆ ◇',
-                        style: TextStyle(color: Museum.clay, fontSize: 20),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Material(
-                  clipBehavior: Clip.antiAlias,
-                  borderRadius: BorderRadius.circular(16),
-                  color: Museum.emerald,
-                  child: InkWell(
-                    onTap: () => _open(context, const MuseumCatalogScreen()),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  AspectRatio(
+                    aspectRatio: 1,
+                    child: Stack(
+                      fit: StackFit.expand,
                       children: [
-                        SizedBox(
-                          height: (MediaQuery.sizeOf(context).height * .31)
-                              .clamp(180.0, 310.0),
-                          child: Row(
-                            children: [
-                              for (final index in [2, 3])
-                                Expanded(
-                                  flex: index == 2 ? 3 : 2,
-                                  child: Container(
-                                    decoration: Museum.room,
-                                    child: Image.asset(
-                                      pieces[index].image,
-                                      height: double.infinity,
-                                      fit: BoxFit.contain,
-                                      errorBuilder: (_, _, _) => const Icon(
-                                        Icons.museum,
-                                        color: Museum.gold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
+                        Image.asset(
+                          'assets/museum/portada.png',
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'ECUADOR  /  COLECCIÓN',
-                                style: Museum.caption.copyWith(
-                                  color: Museum.gold,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Historia que cobra vida',
-                                style: Museum.title.copyWith(
-                                  color: Museum.paper,
-                                  fontSize: 38,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              const Row(
+                        Align(
+                          alignment: const Alignment(0, -.94),
+                          child: FractionallySizedBox(
+                            widthFactor: .68,
+                            child: FittedBox(
+                              child: Column(
                                 children: [
-                                  Expanded(
-                                    child: Text(
-                                      'Explorar colección',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 16,
-                                      ),
+                                  Text(
+                                    'MUSEO / EC',
+                                    style: Museum.title.copyWith(
+                                      letterSpacing: 5,
                                     ),
                                   ),
-                                  Icon(Icons.arrow_forward, color: Museum.aqua),
+                                  const Text(
+                                    'PATRIMONIO ANCESTRAL DEL ECUADOR',
+                                    style: Museum.caption,
+                                  ),
                                 ],
                               ),
-                            ],
+                            ),
+                          ),
+                        ),
+                        Align(
+                          alignment: const Alignment(.72, .43),
+                          child: FractionallySizedBox(
+                            widthFactor: .55,
+                            child: FittedBox(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Culturas que',
+                                    style: Museum.title,
+                                  ),
+                                  Text.rich(
+                                    TextSpan(
+                                      text: 'siguen ',
+                                      children: [
+                                        TextSpan(
+                                          text: 'vivas',
+                                          style: Museum.title.copyWith(
+                                            color: Museum.gold,
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    style: Museum.title,
+                                  ),
+                                  Container(
+                                    width: 55,
+                                    height: 2,
+                                    color: Museum.gold,
+                                    margin: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                  const Text(
+                                    'Explora el legado ancestral\ndel Ecuador en 3D.',
+                                    style: TextStyle(
+                                      color: Museum.paper,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: Row(
-                    children: [
-                      for (final (count, label) in stats)
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                count.toString().padLeft(2, '0'),
-                                style: Museum.title.copyWith(
-                                  color: Museum.emerald,
-                                  fontSize: 28,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        for (final (icon, count, label) in stats)
+                          Expanded(
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              padding: const EdgeInsets.symmetric(vertical: 9),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: const Color(0xffA47231),
+                                ),
+                                borderRadius: BorderRadius.circular(16),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [Museum.mist, Colors.black],
                                 ),
                               ),
-                              Text(
-                                label,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Museum.muted,
-                                  fontSize: 13,
-                                ),
+                              child: Column(
+                                children: [
+                                  Icon(icon, color: Museum.gold, size: 21),
+                                  Text(
+                                    '$count',
+                                    style: Museum.title.copyWith(fontSize: 23),
+                                  ),
+                                  Text(
+                                    label,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Museum.paper,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  for (final (icon, label, page, colors) in [
+                    (
+                      Icons.account_balance_outlined,
+                      'Explorar colección',
+                      const MuseumCatalogScreen(),
+                      const [Color(0xffDD9228), Color(0xffFFE399), Museum.gold],
+                    ),
+                    (
+                      Icons.map_outlined,
+                      'Mapa del museo',
+                      const MuseumMapScreen(),
+                      const [Museum.mist, Color(0xff773B1D), Museum.mist],
+                    ),
+                    (
+                      Icons.view_in_ar,
+                      'Experiencia interactiva AR',
+                      const HomeScreen(),
+                      const [Museum.ocean, Museum.mist, Museum.ocean],
+                    ),
+                    (
+                      Icons.quiz_outlined,
+                      'Desafío cultural',
+                      const MuseumQuizScreen(),
+                      const [Museum.ocean, Museum.mist, Museum.ocean],
+                    ),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
+                      child: Material(
+                        shape: const StadiumBorder(
+                          side: BorderSide(color: Color(0xffBF853C)),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Ink(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(colors: colors),
+                          ),
+                          child: InkWell(
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => page),
+                            ),
+                            child: Builder(
+                              builder: (context) {
+                                final color = page is MuseumCatalogScreen
+                                    ? Museum.ink
+                                    : Museum.paper;
+                                return Container(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 48,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 6,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(icon, color: color),
+                                      Expanded(
+                                        child: Text(
+                                          label,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: color,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      Icon(
+                                        Icons.arrow_forward,
+                                        color: color,
+                                        size: 18,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                         ),
-                    ],
-                  ),
-                ),
-                _entry(
-                  context,
-                  Icons.view_in_ar,
-                  'Sala interactiva',
-                  'Modelos 3D y realidad aumentada',
-                  Museum.ocean,
-                  const HomeScreen(),
-                ),
-                const SizedBox(height: 12),
-                _entry(
-                  context,
-                  Icons.quiz_outlined,
-                  'Desafío cultural',
-                  '10 preguntas sobre el Ecuador',
-                  const Color(0xff943F28),
-                  const MuseumQuizScreen(),
-                ),
-              ],
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
-
-  void _open(BuildContext context, Widget page) =>
-      Navigator.push(context, MaterialPageRoute(builder: (_) => page));
-  Widget _entry(
-    BuildContext context,
-    IconData icon,
-    String title,
-    String subtitle,
-    Color color,
-    Widget page,
-  ) => Material(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(12),
-    clipBehavior: Clip.antiAlias,
-    child: ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      leading: CircleAvatar(
-        backgroundColor: color,
-        foregroundColor: Colors.white,
-        child: Icon(icon),
-      ),
-      title: Text(
-        title,
-        style: Museum.title.copyWith(fontSize: 21, color: color),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: const TextStyle(color: Museum.muted, fontSize: 13),
-      ),
-      trailing: Icon(Icons.north_east, color: color, size: 19),
-      onTap: () => _open(context, page),
-    ),
-  );
 }

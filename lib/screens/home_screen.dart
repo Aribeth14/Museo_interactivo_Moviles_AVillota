@@ -108,7 +108,12 @@ class _HomeScreenState extends State<HomeScreen> {
           foregroundColor: ivory,
           title: Text(
             _selectedIndex == 0 ? 'SALA INTERACTIVA' : 'MI COLECCIÓN',
-            style: const TextStyle(fontSize: 14, letterSpacing: 2, color: gold),
+            style: const TextStyle(
+              fontFamily: Museum.titleFont,
+              fontSize: 14,
+              letterSpacing: 2,
+              color: gold,
+            ),
           ),
           centerTitle: true,
         ),

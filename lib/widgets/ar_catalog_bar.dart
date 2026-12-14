@@ -79,6 +79,7 @@ class ArCatalogBar extends StatelessWidget {
                 child: Text(
                   'COLECCIÓN INTERACTIVA',
                   style: TextStyle(
+                    fontFamily: Museum.titleFont,
                     color: gold,
                     fontSize: 10,
                     letterSpacing: 1.8,

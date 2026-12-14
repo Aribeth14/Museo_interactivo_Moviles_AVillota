@@ -36,14 +36,15 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
     final pieces = _service.searchPieces(_query, culture: _selectedCulture);
 
     return Scaffold(
-      backgroundColor: Museum.paper,
+      backgroundColor: Museum.ink,
       appBar: AppBar(
-        backgroundColor: Museum.paper,
-        foregroundColor: Museum.ink,
+        backgroundColor: Museum.ink,
+        foregroundColor: Museum.paper,
         centerTitle: true,
         title: const Text(
           'COLECCIONES',
           style: TextStyle(
+            fontFamily: Museum.titleFont,
             fontSize: 13,
             letterSpacing: 4,
             color: Museum.emerald,
@@ -66,7 +67,7 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: TextField(
                       controller: _searchController,
-                      style: const TextStyle(color: Museum.ink),
+                      style: const TextStyle(color: Museum.paper),
                       onChanged: (value) {
                         setState(() => _query = value);
                       },
@@ -93,11 +94,11 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
                               )
                             : null,
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: Museum.ocean,
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                           borderSide: const BorderSide(
-                            color: Color(0xFFCCD6CE),
+                            color: Color(0xFF51452B),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -136,6 +137,7 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
                         Text(
                           '${pieces.length} piezas culturales',
                           style: const TextStyle(
+                            fontFamily: Museum.titleFont,
                             color: Museum.emerald,
                             fontSize: 12,
                           ),
@@ -143,6 +145,7 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
                         const Text(
                           'PATRIMONIO ECUATORIANO',
                           style: TextStyle(
+                            fontFamily: Museum.titleFont,
                             color: Museum.muted,
                             fontSize: 8,
                             letterSpacing: 1,
@@ -194,7 +197,7 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
     final hasModel = _experience.canExploreInAr(piece);
 
     return Material(
-      color: Colors.white,
+      color: Museum.ocean,
       borderRadius: BorderRadius.circular(8),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -263,8 +266,8 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'serif',
-                        color: Museum.ink,
+                        fontFamily: Museum.titleFont,
+                        color: Museum.paper,
                         fontSize: 19,
                         height: 1.15,
                       ),
@@ -297,15 +300,15 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
             : Icon(
                 Icons.circle,
                 size: 10,
-                color: selected ? Colors.white : Museum.culture(culture),
+                color: selected ? Museum.ocean : Museum.culture(culture),
               ),
         label: Text(label),
         selected: selected,
         showCheckmark: false,
         selectedColor: Museum.culture(culture),
-        backgroundColor: Colors.white,
+        backgroundColor: Museum.ocean,
         labelStyle: TextStyle(
-          color: selected ? Museum.paper : Museum.ink,
+          color: selected ? Museum.ink : Museum.paper,
           fontSize: 12,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
@@ -327,7 +330,11 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
             const SizedBox(height: 16),
             const Text(
               'No se encontraron piezas',
-              style: TextStyle(color: Museum.ink, fontSize: 19),
+              style: TextStyle(
+                fontFamily: Museum.titleFont,
+                color: Museum.paper,
+                fontSize: 19,
+              ),
             ),
             const SizedBox(height: 10),
             const Text(

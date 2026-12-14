@@ -37,3 +37,7 @@ flutter:
 
   assets:
     - assets/museum/
+  fonts:
+    - family: Yeseva
+      fonts:
+        - asset: assets/fonts/YesevaOne-Regular.ttf

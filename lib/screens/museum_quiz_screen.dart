@@ -14,8 +14,8 @@ class MuseumQuizScreen extends StatefulWidget {
 }
 
 class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
-  static const green = Color(0xFF086649);
-  static const red = Color(0xFFA23629);
+  static const green = Color(0xFF62E39D);
+  static const red = Color(0xFFFF8076);
 
   final _service = const MuseumQuizService();
 
@@ -71,14 +71,15 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Museum.paper,
+      backgroundColor: Museum.ink,
       appBar: AppBar(
-        backgroundColor: Museum.paper,
-        foregroundColor: Museum.ink,
+        backgroundColor: Museum.ink,
+        foregroundColor: Museum.paper,
         centerTitle: true,
         title: const Text(
           'DESAFÍO CULTURAL',
           style: TextStyle(
+            fontFamily: Museum.titleFont,
             color: Museum.emerald,
             fontSize: 14,
             letterSpacing: 2,
@@ -175,6 +176,7 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
           const Text(
             'PATRIMONIO DEL ECUADOR',
             style: TextStyle(
+              fontFamily: Museum.titleFont,
               color: Museum.emerald,
               fontSize: 10,
               letterSpacing: 2,
@@ -186,9 +188,9 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
           Text(
             question.question,
             style: const TextStyle(
-              color: Museum.ink,
+              color: Museum.paper,
               fontSize: 24,
-              fontFamily: 'serif',
+              fontFamily: Museum.titleFont,
               fontWeight: FontWeight.w500,
               height: 1.3,
             ),
@@ -214,8 +216,8 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
               onPressed: _selectedAnswer == null ? null : _nextQuestion,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Museum.emerald,
-                foregroundColor: Museum.paper,
-                disabledBackgroundColor: Colors.white,
+                foregroundColor: Museum.ink,
+                disabledBackgroundColor: Museum.ocean,
                 disabledForegroundColor: Museum.muted,
               ),
               child: Text(
@@ -248,7 +250,7 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
         ? green.withValues(alpha: 0.12)
         : incorrect
         ? red.withValues(alpha: 0.12)
-        : Colors.white;
+        : Museum.ocean;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -281,7 +283,7 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
                 Expanded(
                   child: Text(
                     question.options[index],
-                    style: const TextStyle(color: Museum.ink, fontSize: 14),
+                    style: const TextStyle(color: Museum.paper, fontSize: 14),
                   ),
                 ),
 
@@ -324,7 +326,11 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
 
               Text(
                 correct ? 'Respuesta correcta' : 'Respuesta incorrecta',
-                style: TextStyle(color: color, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontFamily: Museum.titleFont,
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -334,7 +340,7 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
           Text(
             question.explanation,
             style: const TextStyle(
-              color: Museum.ink,
+              color: Museum.paper,
               height: 1.5,
               fontSize: 13,
             ),
@@ -372,9 +378,9 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
             'Desafío completado',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Museum.ink,
+              color: Museum.paper,
               fontSize: 30,
-              fontFamily: 'serif',
+              fontFamily: Museum.titleFont,
             ),
           ),
 
@@ -396,7 +402,7 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
                         value: value / 100,
                         strokeWidth: 7,
                         color: Museum.emerald,
-                        backgroundColor: Colors.white,
+                        backgroundColor: Museum.ocean,
                       ),
                     ),
 
@@ -428,7 +434,11 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
           Text(
             _service.getPerformanceMessage(percentage),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Museum.ink, fontSize: 18),
+            style: const TextStyle(
+              fontFamily: Museum.titleFont,
+              color: Museum.paper,
+              fontSize: 18,
+            ),
           ),
 
           const SizedBox(height: 25),
@@ -456,7 +466,7 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Museum.ocean,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: Museum.emerald.withValues(alpha: 0.3)),
             ),
@@ -466,6 +476,7 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
                 const Text(
                   'RECOMENDACIÓN PERSONALIZADA',
                   style: TextStyle(
+                    fontFamily: Museum.titleFont,
                     color: Museum.emerald,
                     fontSize: 11,
                     letterSpacing: 1.5,
@@ -479,13 +490,13 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
                     'Has respondido correctamente todas '
                     'las preguntas. Sigue descubriendo '
                     'el patrimonio cultural del Ecuador.',
-                    style: TextStyle(color: Museum.ink, height: 1.5),
+                    style: TextStyle(color: Museum.paper, height: 1.5),
                   )
                 else ...[
                   const Text(
                     'Te recomendamos revisar las fichas '
                     'históricas de estas culturas:',
-                    style: TextStyle(color: Museum.ink, height: 1.5),
+                    style: TextStyle(color: Museum.paper, height: 1.5),
                   ),
 
                   const SizedBox(height: 10),
@@ -523,7 +534,7 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
             label: const Text('Intentar nuevamente'),
             style: ElevatedButton.styleFrom(
               backgroundColor: Museum.emerald,
-              foregroundColor: Museum.paper,
+              foregroundColor: Museum.ink,
               minimumSize: const Size(0, 48),
             ),
           ),
@@ -565,7 +576,7 @@ class _MuseumQuizScreenState extends State<MuseumQuizScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Museum.ocean,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(

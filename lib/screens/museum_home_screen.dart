@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'museum_catalog_screen.dart';
 import 'home_screen.dart';
+import 'museum_quiz_screen.dart';
+import '../services/museum_catalog_service.dart';
 
 class MuseumHomeScreen extends StatelessWidget {
   const MuseumHomeScreen({super.key});
@@ -13,6 +15,7 @@ class MuseumHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final catalog = MuseumCatalogService();
     return Scaffold(
       backgroundColor: background,
       body: SafeArea(
@@ -145,12 +148,33 @@ class MuseumHomeScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 24),
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _MuseumStat(value: '15', label: 'PIEZAS'),
-                            _MuseumStat(value: '05', label: 'CULTURAS'),
-                            _MuseumStat(value: '03', label: 'MODELOS 3D'),
+                            _MuseumStat(
+                              value: catalog
+                                  .getPieces()
+                                  .length
+                                  .toString()
+                                  .padLeft(2, '0'),
+                              label: 'PIEZAS',
+                            ),
+                            _MuseumStat(
+                              value: catalog
+                                  .getCultures()
+                                  .length
+                                  .toString()
+                                  .padLeft(2, '0'),
+                              label: 'CULTURAS',
+                            ),
+                            _MuseumStat(
+                              value: catalog
+                                  .getInteractivePieces()
+                                  .length
+                                  .toString()
+                                  .padLeft(2, '0'),
+                              label: 'MODELOS 3D',
+                            ),
                           ],
                         ),
                         const SizedBox(height: 26),
@@ -201,6 +225,30 @@ class MuseumHomeScreen extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => const HomeScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: gold,
+                              side: const BorderSide(color: gold),
+                              padding: const EdgeInsets.all(18),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                            ),
+                            icon: const Icon(Icons.quiz_outlined),
+                            label: const Text('Desafío cultural'),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MuseumQuizScreen(),
                                 ),
                               );
                             },

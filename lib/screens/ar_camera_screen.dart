@@ -1,3 +1,5 @@
+import '../museum_theme.dart';
+
 import 'dart:async';
 
 import 'package:camera/camera.dart';
@@ -140,7 +142,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF242420),
+      backgroundColor: Museum.ocean,
       builder: (sheetContext) => SafeArea(
         child: FractionallySizedBox(
           heightFactor: 0.72,
@@ -149,10 +151,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
             children: [
               Text(
                 piece.culture.toUpperCase(),
-                style: const TextStyle(
-                  color: Color(0xFFB49A70),
-                  letterSpacing: 2,
-                ),
+                style: const TextStyle(color: Museum.aqua, letterSpacing: 2),
               ),
               const SizedBox(height: 8),
               Text(
@@ -167,7 +166,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
               const Text(
                 'Características',
                 style: TextStyle(
-                  color: Color(0xFFB49A70),
+                  color: Museum.aqua,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -176,7 +175,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
               const Text(
                 '¿Sabías que?',
                 style: TextStyle(
-                  color: Color(0xFFB49A70),
+                  color: Museum.aqua,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -632,14 +631,14 @@ class _ArCameraScreenState extends State<ArCameraScreen>
     final selected = _selectedObject;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF141412),
+      backgroundColor: Museum.ink,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
               child: SizedBox(
-                height: constraints.maxHeight < 620
-                    ? 620
+                height: constraints.maxHeight < 556
+                    ? 556
                     : constraints.maxHeight,
                 child: Column(
                   children: [
@@ -710,17 +709,8 @@ class _ArCameraScreenState extends State<ArCameraScreen>
                           fit: StackFit.expand,
                           children: [
                             if (_exhibitionMode)
-                              Container(
-                                decoration: const BoxDecoration(
-                                  gradient: RadialGradient(
-                                    center: Alignment(0, -0.3),
-                                    radius: 0.85,
-                                    colors: [
-                                      Color(0xFF393226),
-                                      Color(0xFF141412),
-                                    ],
-                                  ),
-                                ),
+                              const IgnorePointer(
+                                child: DecoratedBox(decoration: Museum.room),
                               )
                             else if (hasCamera)
                               Center(child: CameraPreview(controller))
@@ -739,7 +729,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
                                 ),
                               )
                             else
-                              const ColoredBox(color: Color(0xFF141412)),
+                              const ColoredBox(color: Museum.ink),
 
                             Positioned.fill(
                               child: AnimatedBuilder(
@@ -850,7 +840,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
                     ),
                     const SizedBox(height: 4),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -862,7 +852,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
                             onPressed: _pickFromGallery,
                           ),
                           if (_exhibitionMode)
-                            TextButton.icon(
+                            FilledButton.icon(
                               onPressed: _toggleExperience,
                               icon: const Icon(Icons.camera_alt_outlined),
                               label: const Text('Abrir cámara'),
@@ -881,7 +871,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: hasCamera
-                                        ? const Color(0xFFB49A70)
+                                        ? Museum.aqua
                                         : Colors.white30,
                                     width: 4,
                                   ),
@@ -917,8 +907,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
                                 color: Colors.black.withValues(alpha: 0.6),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: const Color(0xFFB49A70)
-                                      .withValues(alpha: 0.5),
+                                  color: Museum.aqua.withValues(alpha: 0.5),
                                   width: 1.5,
                                 ),
                               ),
@@ -969,13 +958,11 @@ class _HudToggleButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: active
-            ? const Color(0xFFB49A70).withValues(alpha: 0.24)
+            ? Museum.aqua.withValues(alpha: 0.24)
             : Colors.black.withValues(alpha: 0.58),
         shape: CircleBorder(
           side: BorderSide(
-            color: active
-                ? const Color(0xFFB49A70)
-                : Colors.white.withValues(alpha: 0.18),
+            color: active ? Museum.aqua : Colors.white.withValues(alpha: 0.18),
           ),
         ),
         child: InkWell(
@@ -989,7 +976,7 @@ class _HudToggleButton extends StatelessWidget {
               size: 20,
               color: onPressed == null
                   ? Colors.white30
-                  : (active ? const Color(0xFFB49A70) : Colors.white),
+                  : (active ? Museum.aqua : Colors.white),
             ),
           ),
         ),

@@ -1,3 +1,5 @@
+import '../museum_theme.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/ar_object.dart';
@@ -12,11 +14,11 @@ class ArCatalogBar extends StatelessWidget {
   final ValueChanged<ArObjectType> onAddObject;
   final Set<ArObjectType> activeTypes;
 
-  static const Color gold = Color(0xFFB49A70);
-  static const Color ivory = Color(0xFFEDE7DC);
-  static const Color background = Color(0xFF141412);
-  static const Color surface = Color(0xFF242420);
-  static const Color muted = Color(0xFFAAA397);
+  static const Color gold = Museum.aqua;
+  static const Color ivory = Museum.paper;
+  static const Color background = Museum.ink;
+  static const Color surface = Museum.ocean;
+  static const Color muted = Museum.mist;
 
   // Fotografías asociadas a los modelos culturales.
   static const Map<ArObjectType, String> _images = {
@@ -57,7 +59,13 @@ class ArCatalogBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final objects = ArObjectType.museumObjects;
+    final objects = [...ArObjectType.museumObjects];
+    if (activeTypes.any((type) => !type.isMuseumPiece)) {
+      objects.insertAll(
+        0,
+        ArObjectType.values.where((type) => !type.isMuseumPiece),
+      );
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -91,7 +99,7 @@ class ArCatalogBar extends StatelessWidget {
 
         // Catálogo horizontal.
         SizedBox(
-          height: 126,
+          height: 108,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
@@ -101,31 +109,12 @@ class ArCatalogBar extends StatelessWidget {
               return const SizedBox(width: 9);
             },
             itemBuilder: (context, index) {
-              return _buildCard(objects[index]);
+              return _buildCard(context, objects[index]);
             },
           ),
         ),
 
-        const SizedBox(height: 7),
-
-        // Indicación de desplazamiento.
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.chevron_left, color: muted, size: 14),
-
-            SizedBox(width: 4),
-
-            Text(
-              'Desliza para descubrir más piezas',
-              style: TextStyle(color: muted, fontSize: 10),
-            ),
-
-            SizedBox(width: 4),
-
-            Icon(Icons.chevron_right, color: muted, size: 14),
-          ],
-        ),
+        const SizedBox(height: 4),
       ],
     );
   }
@@ -134,10 +123,10 @@ class ArCatalogBar extends StatelessWidget {
   // TARJETA DE CADA MODELO CULTURAL
   // ==========================================
 
-  Widget _buildCard(ArObjectType type) {
+  Widget _buildCard(BuildContext context, ArObjectType type) {
     final isActive = activeTypes.contains(type);
     final image = _images[type];
-    final culture = _cultures[type] ?? 'Ecuador';
+    final culture = _cultures[type] ?? (type.isMuseumPiece ? 'Ecuador' : 'AR');
 
     return Semantics(
       button: true,
@@ -149,12 +138,12 @@ class ArCatalogBar extends StatelessWidget {
           onTap: () => onAddObject(type),
           borderRadius: BorderRadius.circular(8),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
+            duration: Museum.motion(context, 180),
             width: 112,
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: isActive
-                  ? const Color(0xFF393226)
+                  ? Museum.emerald
                   : background.withValues(alpha: 0.95),
 
               borderRadius: BorderRadius.circular(8),
@@ -185,30 +174,6 @@ class ArCatalogBar extends StatelessWidget {
                                   },
                                 )
                               : _buildFallback(type),
-                        ),
-                      ),
-
-                      // Etiqueta 3D.
-                      Positioned(
-                        top: 4,
-                        left: 4,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: background.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                          child: const Text(
-                            '3D',
-                            style: TextStyle(
-                              color: gold,
-                              fontSize: 8,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
                         ),
                       ),
 

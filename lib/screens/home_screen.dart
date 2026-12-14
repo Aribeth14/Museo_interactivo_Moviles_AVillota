@@ -1,3 +1,5 @@
+import '../museum_theme.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/ar_object.dart';
@@ -37,9 +39,9 @@ class _HomeScreenState extends State<HomeScreen> {
   List<SavedPhoto> _photos = const [];
   bool _isLoadingGallery = true;
 
-  static const Color gold = Color(0xFFB49A70);
-  static const Color ivory = Color(0xFFEDE7DC);
-  static const Color background = Color(0xFF141412);
+  static const Color gold = Museum.aqua;
+  static const Color ivory = Museum.paper;
+  static const Color background = Museum.ink;
 
   @override
   void initState() {
@@ -96,72 +98,77 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: background,
-      appBar: AppBar(
+    return Theme(
+      data: Museum.dark,
+      child: Scaffold(
         backgroundColor: background,
-        foregroundColor: ivory,
-        title: Text(
-          _selectedIndex == 0 ? 'EXPERIENCIA AR' : 'MI COLECCIÓN',
-          style: const TextStyle(fontSize: 14, letterSpacing: 2, color: gold),
+        appBar: AppBar(
+          toolbarHeight: 42,
+          backgroundColor: background,
+          foregroundColor: ivory,
+          title: Text(
+            _selectedIndex == 0 ? 'SALA INTERACTIVA' : 'MI COLECCIÓN',
+            style: const TextStyle(fontSize: 14, letterSpacing: 2, color: gold),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          ArCameraScreen(
-            initialObjectType: widget.initialObjectType,
-            locationService: widget.locationService,
-            sensorService: widget.sensorService,
-            overlayRenderer: widget.overlayRenderer,
-            processorService: widget.processorService,
-            storageService: widget.storageService,
-            latestPhoto: _photos.isNotEmpty ? _photos.first : null,
-            onPhotoSaved: _handlePhotoSaved,
-            onOpenGallery: () => setState(() => _selectedIndex = 1),
-          ),
-          GalleryScreen(
-            photos: _photos,
-            isLoading: _isLoadingGallery,
-            storageService: widget.storageService,
-            onRefresh: _loadPhotos,
-            onDeletePhoto: _handleDeletePhoto,
-            onGoToCamera: () => setState(() => _selectedIndex = 0),
-          ),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: background,
-        indicatorColor: gold.withValues(alpha: 0.25),
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            ArCameraScreen(
+              initialObjectType: widget.initialObjectType,
+              locationService: widget.locationService,
+              sensorService: widget.sensorService,
+              overlayRenderer: widget.overlayRenderer,
+              processorService: widget.processorService,
+              storageService: widget.storageService,
+              latestPhoto: _photos.isNotEmpty ? _photos.first : null,
+              onPhotoSaved: _handlePhotoSaved,
+              onOpenGallery: () => setState(() => _selectedIndex = 1),
+            ),
+            GalleryScreen(
+              photos: _photos,
+              isLoading: _isLoadingGallery,
+              storageService: widget.storageService,
+              onRefresh: _loadPhotos,
+              onDeletePhoto: _handleDeletePhoto,
+              onGoToCamera: () => setState(() => _selectedIndex = 0),
+            ),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          height: 64,
+          backgroundColor: background,
+          indicatorColor: gold.withValues(alpha: 0.25),
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: (index) {
+            setState(() => _selectedIndex = index);
 
-          if (index == 1) {
-            _loadPhotos();
-          }
-        },
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.view_in_ar_outlined, color: ivory),
-            selectedIcon: Icon(Icons.view_in_ar, color: gold),
-            label: 'Explorar AR',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: _photos.isNotEmpty,
-              label: Text('${_photos.length}'),
-              child: const Icon(Icons.photo_library_outlined, color: ivory),
+            if (index == 1) {
+              _loadPhotos();
+            }
+          },
+          destinations: [
+            const NavigationDestination(
+              icon: Icon(Icons.view_in_ar_outlined, color: ivory),
+              selectedIcon: Icon(Icons.view_in_ar, color: gold),
+              label: 'Explorar AR',
             ),
-            selectedIcon: Badge(
-              isLabelVisible: _photos.isNotEmpty,
-              label: Text('${_photos.length}'),
-              child: const Icon(Icons.photo_library, color: gold),
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible: _photos.isNotEmpty,
+                label: Text('${_photos.length}'),
+                child: const Icon(Icons.photo_library_outlined, color: ivory),
+              ),
+              selectedIcon: Badge(
+                isLabelVisible: _photos.isNotEmpty,
+                label: Text('${_photos.length}'),
+                child: const Icon(Icons.photo_library, color: gold),
+              ),
+              label: 'Mi colección',
             ),
-            label: 'Mi colección',
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

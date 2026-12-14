@@ -1,3 +1,5 @@
+import '../museum_theme.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/ar_object.dart';
@@ -33,8 +35,8 @@ class ArObjectControlsBar extends StatelessWidget {
       onShowInfo,
       onNarrate,
       onCompare;
-  static const gold = Color(0xFFB49A70);
-  static const ivory = Color(0xFFEDE7DC);
+  static const gold = Museum.aqua;
+  static const ivory = Museum.paper;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +75,7 @@ class ArObjectControlsBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(8, 5, 8, 3),
         decoration: BoxDecoration(
-          color: const Color(0xFF242420),
+          color: Museum.ocean,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: gold.withValues(alpha: 0.35)),
         ),
@@ -132,17 +134,17 @@ class ArObjectControlsBar extends StatelessWidget {
           onTap: callback,
           borderRadius: BorderRadius.circular(6),
           child: SizedBox(
-            height: 44,
+            height: 48,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 19, color: gold),
+                Icon(icon, size: 22, color: gold),
                 const SizedBox(height: 2),
                 Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: ivory, fontSize: 9),
+                  style: const TextStyle(color: ivory, fontSize: 10),
                 ),
               ],
             ),

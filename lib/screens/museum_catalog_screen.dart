@@ -1,3 +1,5 @@
+import '../museum_theme.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/museum_piece.dart';
@@ -6,7 +8,8 @@ import '../services/museum_experience_service.dart';
 import 'museum_detail_screen.dart';
 
 class MuseumCatalogScreen extends StatefulWidget {
-  const MuseumCatalogScreen({super.key});
+  const MuseumCatalogScreen({super.key, this.initialCulture});
+  final String? initialCulture;
 
   @override
   State<MuseumCatalogScreen> createState() => _MuseumCatalogScreenState();
@@ -20,13 +23,7 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
   final TextEditingController _searchController = TextEditingController();
 
   String _query = '';
-  String? _selectedCulture;
-
-  static const Color background = Color(0xFF141412);
-  static const Color surface = Color(0xFF242420);
-  static const Color gold = Color(0xFFB49A70);
-  static const Color ivory = Color(0xFFEDE7DC);
-  static const Color muted = Color(0xFFAAA397);
+  late String? _selectedCulture = widget.initialCulture;
 
   @override
   void dispose() {
@@ -39,129 +36,156 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
     final pieces = _service.searchPieces(_query, culture: _selectedCulture);
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Museum.paper,
       appBar: AppBar(
-        backgroundColor: background,
-        foregroundColor: ivory,
+        backgroundColor: Museum.paper,
+        foregroundColor: Museum.ink,
         centerTitle: true,
         title: const Text(
           'COLECCIONES',
-          style: TextStyle(fontSize: 13, letterSpacing: 4, color: gold),
+          style: TextStyle(
+            fontSize: 13,
+            letterSpacing: 4,
+            color: Museum.emerald,
+          ),
         ),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 16, 24, 8),
-            child: Text(
-              'Nuestro legado',
-              style: TextStyle(fontFamily: 'serif', fontSize: 36, color: ivory),
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24),
-            child: Text(
-              'Explora la memoria de nuestras culturas ancestrales.',
-              style: TextStyle(color: muted, fontSize: 13, height: 1.5),
-            ),
-          ),
-          const SizedBox(height: 20),
+      body: SafeArea(
+        child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(24, 8, 24, 16),
+                    child: Text('Nuestro legado', style: Museum.title),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: TextField(
+                      controller: _searchController,
+                      style: const TextStyle(color: Museum.ink),
+                      onChanged: (value) {
+                        setState(() => _query = value);
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Buscar en la colección',
+                        hintStyle: const TextStyle(
+                          color: Museum.muted,
+                          fontSize: 14,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          color: Museum.emerald,
+                        ),
+                        suffixIcon: _query.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: Museum.emerald,
+                                ),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _query = '');
+                                },
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: Colors.white,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCCD6CE),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Museum.emerald),
+                        ),
+                      ),
+                    ),
+                  ),
 
-          // Buscador.
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: TextField(
-              controller: _searchController,
-              style: const TextStyle(color: ivory),
-              onChanged: (value) {
-                setState(() => _query = value);
-              },
-              decoration: InputDecoration(
-                hintText: 'Buscar en la colección',
-                hintStyle: const TextStyle(color: muted, fontSize: 14),
-                prefixIcon: const Icon(Icons.search, color: gold),
-                suffixIcon: _query.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.close, color: gold),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: surface,
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFF504B42)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: gold),
-                ),
+                  const SizedBox(height: 18),
+
+                  // Filtros culturales.
+                  SizedBox(
+                    height: 56,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      children: [
+                        _cultureChip('Todas', null),
+                        ..._service.getCultures().map(
+                          (culture) => _cultureChip(culture, culture),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Wrap(
+                      spacing: 12,
+                      alignment: WrapAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '${pieces.length} piezas culturales',
+                          style: const TextStyle(
+                            color: Museum.emerald,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'PATRIMONIO ECUATORIANO',
+                          style: TextStyle(
+                            color: Museum.muted,
+                            fontSize: 8,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+                ],
               ),
             ),
-          ),
-
-          const SizedBox(height: 18),
-
-          // Filtros culturales.
-          SizedBox(
-            height: 46,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              children: [
-                _cultureChip('Todas', null),
-                ..._service.getCultures().map(
-                  (culture) => _cultureChip(culture, culture),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 14),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${pieces.length} piezas culturales',
-                  style: const TextStyle(color: gold, fontSize: 12),
-                ),
-                const Text(
-                  'PATRIMONIO ECUATORIANO',
-                  style: TextStyle(color: muted, fontSize: 8, letterSpacing: 1),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Colección.
-          Expanded(
-            child: pieces.isEmpty
-                ? _buildEmptyState()
-                : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 260,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 18,
-                          childAspectRatio: 0.65,
-                        ),
-                    itemCount: pieces.length,
-                    itemBuilder: (context, index) {
-                      return _buildPieceCard(pieces[index]);
-                    },
+            if (pieces.isEmpty)
+              SliverToBoxAdapter(child: _buildEmptyState())
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                sliver: SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount:
+                        (MediaQuery.sizeOf(context).width /
+                                (155 *
+                                    MediaQuery.textScalerOf(context).scale(1)))
+                            .floor()
+                            .clamp(1, 5),
+                    mainAxisExtent:
+                        190 + MediaQuery.textScalerOf(context).scale(120),
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 16,
                   ),
-          ),
-        ],
+                  itemCount: pieces.length,
+                  itemBuilder: (context, i) => TweenAnimationBuilder<double>(
+                    key: ValueKey('$_selectedCulture/$_query/${pieces[i].id}'),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: Museum.motion(context),
+                    builder: (_, v, child) => Opacity(opacity: v, child: child),
+                    child: _buildPieceCard(pieces[i]),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -170,7 +194,7 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
     final hasModel = _experience.canExploreInAr(piece);
 
     return Material(
-      color: surface,
+      color: Colors.white,
       borderRadius: BorderRadius.circular(8),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -183,85 +207,55 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: gold.withValues(alpha: 0.22)),
+            border: Border.all(color: Museum.emerald.withValues(alpha: 0.22)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      color: const Color(0xFF1B1B18),
-                      child: Image.asset(
-                        piece.image,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, error, stack) {
-                          return const Center(
-                            child: Icon(
-                              Icons.account_balance,
-                              color: gold,
-                              size: 48,
-                            ),
-                          );
-                        },
-                      ),
+                child: Container(
+                  width: double.infinity,
+                  decoration: Museum.room,
+                  padding: const EdgeInsets.all(6),
+                  child: Hero(
+                    tag: 'museum-image-${piece.id}',
+                    child: Image.asset(
+                      piece.image,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) =>
+                          const Icon(Icons.museum, color: Museum.gold),
                     ),
-
-                    if (hasModel)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: gold,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.view_in_ar,
-                                size: 13,
-                                color: background,
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                '3D',
-                                style: TextStyle(
-                                  color: background,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
               ),
-
               Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      piece.culture.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: gold,
-                        fontSize: 9,
-                        letterSpacing: 1.5,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            piece.culture.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Museum.caption.copyWith(
+                              letterSpacing: .6,
+                              color: Museum.culture(piece.culture),
+                            ),
+                          ),
+                        ),
+                        if (hasModel)
+                          const Tooltip(
+                            message: 'Modelo 3D',
+                            child: Icon(
+                              Icons.view_in_ar,
+                              size: 20,
+                              color: Museum.emerald,
+                            ),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 7),
                     Text(
@@ -270,7 +264,7 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: 'serif',
-                        color: ivory,
+                        color: Museum.ink,
                         fontSize: 19,
                         height: 1.15,
                       ),
@@ -280,21 +274,7 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
                       piece.period,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: muted, fontSize: 10),
-                    ),
-                    const SizedBox(height: 10),
-                    Divider(height: 1, color: gold.withValues(alpha: 0.25)),
-                    const SizedBox(height: 10),
-                    const Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Conocer pieza',
-                            style: TextStyle(color: gold, fontSize: 11),
-                          ),
-                        ),
-                        Icon(Icons.arrow_forward, color: gold, size: 15),
-                      ],
+                      style: const TextStyle(color: Museum.muted, fontSize: 10),
                     ),
                   ],
                 ),
@@ -312,13 +292,20 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
+        avatar: culture == null
+            ? null
+            : Icon(
+                Icons.circle,
+                size: 10,
+                color: selected ? Colors.white : Museum.culture(culture),
+              ),
         label: Text(label),
         selected: selected,
         showCheckmark: false,
-        selectedColor: gold,
-        backgroundColor: surface,
+        selectedColor: Museum.culture(culture),
+        backgroundColor: Colors.white,
         labelStyle: TextStyle(
-          color: selected ? background : ivory,
+          color: selected ? Museum.paper : Museum.ink,
           fontSize: 12,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
@@ -336,23 +323,23 @@ class _MuseumCatalogScreenState extends State<MuseumCatalogScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.search_off, color: gold, size: 50),
+            const Icon(Icons.search_off, color: Museum.emerald, size: 50),
             const SizedBox(height: 16),
             const Text(
               'No se encontraron piezas',
-              style: TextStyle(color: ivory, fontSize: 19),
+              style: TextStyle(color: Museum.ink, fontSize: 19),
             ),
             const SizedBox(height: 10),
             const Text(
               'Intenta buscar otro nombre o selecciona una cultura diferente.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: muted),
+              style: TextStyle(color: Museum.muted),
             ),
             const SizedBox(height: 18),
             OutlinedButton(
               style: OutlinedButton.styleFrom(
-                foregroundColor: gold,
-                side: const BorderSide(color: gold),
+                foregroundColor: Museum.emerald,
+                side: const BorderSide(color: Museum.emerald),
               ),
               onPressed: () {
                 _searchController.clear();

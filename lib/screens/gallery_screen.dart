@@ -1,3 +1,5 @@
+import '../museum_theme.dart';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,7 +32,11 @@ class GalleryScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Galería AR'),
+        automaticallyImplyLeading: false,
+        title: Text(
+          'Álbum AR · ${photos.length}',
+          style: Museum.title.copyWith(color: Museum.paper, fontSize: 22),
+        ),
         actions: [
           IconButton(
             tooltip: 'Actualizar galería',
@@ -42,14 +48,14 @@ class GalleryScreen extends StatelessWidget {
       body: isLoading && photos.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : photos.isEmpty
-          ? Center(
+          ? SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.view_in_ar,
+                      Icons.photo_album_outlined,
                       size: 64,
                       color: scheme.primary.withValues(alpha: 0.75),
                     ),
@@ -61,7 +67,7 @@ class GalleryScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Coloca un cubo 3D, planeta Saturno, pin GPS, gafas cyber o cualquier objeto AR sobre la cámara y captura tu foto.',
+                      'Elige una pieza de la sala interactiva y abre la cámara para guardar tu primera fotografía.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(color: scheme.onSurfaceVariant),
@@ -70,7 +76,7 @@ class GalleryScreen extends StatelessWidget {
                     FilledButton.icon(
                       onPressed: onGoToCamera,
                       icon: const Icon(Icons.camera_alt_outlined),
-                      label: const Text('Abrir Cámara AR'),
+                      label: const Text('Ir a la sala'),
                     ),
                   ],
                 ),
@@ -80,8 +86,8 @@ class GalleryScreen extends StatelessWidget {
               onRefresh: onRefresh,
               child: GridView.builder(
                 padding: const EdgeInsets.all(14),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 290,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
                   childAspectRatio: 0.76,
@@ -139,7 +145,7 @@ class _ArPhotoCard extends StatelessWidget {
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: 2,
+      elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: onTap,
@@ -156,31 +162,29 @@ class _ArPhotoCard extends StatelessWidget {
             ),
             Positioned(
               top: 8,
+              right: 8,
               left: 8,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.72),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.5),
-                  ),
+                  border: Border.all(color: Museum.aqua.withValues(alpha: 0.5)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.view_in_ar,
-                      size: 12,
-                      color: Color(0xFF00E5FF),
-                    ),
+                    const Icon(Icons.view_in_ar, size: 12, color: Museum.aqua),
                     const SizedBox(width: 4),
-                    Text(
-                      arBadge,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        arBadge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -197,10 +201,7 @@ class _ArPhotoCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.86),
-                    ],
+                    colors: [Colors.transparent, Museum.ink],
                   ),
                 ),
                 child: Column(

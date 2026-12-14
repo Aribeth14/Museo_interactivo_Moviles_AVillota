@@ -16,6 +16,12 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
+    // CameraX exposes CallbackToFutureAdapter in annotations read by javac.
+    if (name == "camera_android_camerax") {
+        pluginManager.withPlugin("com.android.library") {
+            dependencies.add("compileOnly", "androidx.concurrent:concurrent-futures:1.2.0")
+        }
+    }
     project.evaluationDependsOn(":app")
 }
 

@@ -270,10 +270,7 @@ class PhotoDetailScreen extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
-                          Icons.view_in_ar,
-                          color: Color(0xFF00E5FF),
-                        ),
+                        const Icon(Icons.view_in_ar, color: Color(0xFF00E5FF)),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -345,16 +342,14 @@ class _MetadataTile extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 2),
                 SelectableText(
                   value,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ],
             ),

@@ -207,11 +207,14 @@ class _ArPhotoEditorScreenState extends State<ArPhotoEditorScreen> {
 
       final String message;
       if (kIsWeb) {
-        message = (_exportToGalleryOrDownload && outcome.exportedToDeviceGallery)
+        message =
+            (_exportToGalleryOrDownload && outcome.exportedToDeviceGallery)
             ? 'Foto AR guardada y JPEG descargado con metadata EXIF.'
             : 'Foto AR guardada en la galería de la sesión.';
-      } else if (_exportToGalleryOrDownload && outcome.exportedToDeviceGallery) {
-        message = 'Foto AR guardada con metadata EXIF en la app y en tu galería.';
+      } else if (_exportToGalleryOrDownload &&
+          outcome.exportedToDeviceGallery) {
+        message =
+            'Foto AR guardada con metadata EXIF en la app y en tu galería.';
       } else {
         message = 'Foto AR guardada en la app con metadata EXIF.';
       }
@@ -281,10 +284,7 @@ class _ArPhotoEditorScreenState extends State<ArPhotoEditorScreen> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.memory(
-                            widget.sourceBytes,
-                            fit: BoxFit.fill,
-                          ),
+                          Image.memory(widget.sourceBytes, fit: BoxFit.fill),
                           ArInteractiveStage(
                             objects: _objects,
                             orientation: _orientation,

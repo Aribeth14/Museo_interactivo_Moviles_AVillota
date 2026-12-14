@@ -86,7 +86,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
           instanceId: 'museum_initial',
           type: initial,
           normalizedX: 0.5,
-          normalizedY: 0.44,
+          normalizedY: 0.32,
           scale: initial.defaultScale,
         ),
       ];
@@ -144,12 +144,27 @@ class _ArCameraScreenState extends State<ArCameraScreen>
       return;
     }
 
-    _sensorSubscription = widget.sensorService.orientationStream().listen((
-      orientation,
-    ) {
-      if (!mounted || !_sensorsEnabled) return;
-      setState(() => _orientation = orientation);
-    }, onError: (_) {});
+    _sensorSubscription = widget.sensorService.orientationStream().listen(
+      (orientation) {
+        if (!mounted || !_sensorsEnabled) return;
+        setState(() => _orientation = orientation);
+      },
+      onError: (_) {
+        if (!mounted) return;
+        setState(() {
+          _sensorsEnabled = false;
+          _orientation = const ArOrientation();
+        });
+      },
+    );
+  }
+
+  String _cameraMessage(Object error) {
+    if (error is CameraException &&
+        error.code.toLowerCase().contains('accessdenied')) {
+      return 'Permite el acceso a la cámara o elige una foto para explorar.';
+    }
+    return 'No se pudo abrir la cámara. Reintenta o elige una foto.';
   }
 
   Future<void> _initCamera() async {
@@ -182,7 +197,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
       if (!mounted) return;
       setState(() {
         _isInitializingCamera = false;
-        _cameraError = 'No se pudo iniciar la cámara: $error';
+        _cameraError = _cameraMessage(error);
       });
     }
   }
@@ -215,7 +230,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
       if (!mounted) return;
       setState(() {
         _isInitializingCamera = false;
-        _cameraError = 'Error al abrir la cámara: $error';
+        _cameraError = _cameraMessage(error);
       });
     }
   }
@@ -291,7 +306,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
       instanceId: id,
       type: type,
       normalizedX: (0.5 + offset - 0.05).clamp(0.2, 0.8),
-      normalizedY: (0.44 + offset - 0.05).clamp(0.2, 0.8),
+      normalizedY: (0.32 + offset - 0.05).clamp(0.2, 0.8),
       scale: type.defaultScale,
     );
     setState(() {
@@ -480,7 +495,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
     final selected = _selectedObject;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF070B14),
+      backgroundColor: const Color(0xFF141412),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -506,7 +521,7 @@ class _ArCameraScreenState extends State<ArCameraScreen>
                 gradient: RadialGradient(
                   center: Alignment(0, -0.2),
                   radius: 1.1,
-                  colors: [Color(0xFF132238), Color(0xFF070B14)],
+                  colors: [Color(0xFF242420), Color(0xFF141412)],
                 ),
               ),
               child: Align(

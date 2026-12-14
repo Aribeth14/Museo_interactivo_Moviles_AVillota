@@ -128,10 +128,7 @@ class PhotoProcessorService {
     final info = img.JpegDecoder().startDecode(jpegBytes);
 
     if (exif == null) {
-      return PhotoExifMetadata(
-        width: info?.width,
-        height: info?.height,
-      );
+      return PhotoExifMetadata(width: info?.width, height: info?.height);
     }
 
     final gpsIfd = exif.gpsIfd;
@@ -264,7 +261,9 @@ Uint8List _compositeInIsolate(_CompositeRequest request) {
     if (request.accuracy != null)
       'accuracyMeters': double.parse(request.accuracy!.toStringAsFixed(2)),
     if (request.sensorPitchDeg != null)
-      'sensorPitchDeg': double.parse(request.sensorPitchDeg!.toStringAsFixed(1)),
+      'sensorPitchDeg': double.parse(
+        request.sensorPitchDeg!.toStringAsFixed(1),
+      ),
     if (request.sensorRollDeg != null)
       'sensorRollDeg': double.parse(request.sensorRollDeg!.toStringAsFixed(1)),
   };
@@ -308,7 +307,9 @@ Uint8List _compositeInIsolate(_CompositeRequest request) {
   }
 
   baseImage.exif = exif;
-  return Uint8List.fromList(img.encodeJpg(baseImage, quality: request.jpegQuality));
+  return Uint8List.fromList(
+    img.encodeJpg(baseImage, quality: request.jpegQuality),
+  );
 }
 
 img.IfdValueRational _decimalToDmsRational(double absDecimal) {
@@ -380,4 +381,5 @@ String _formatExifDateTime(DateTime dt) {
 
 String _pad2(int value) => value.toString().padLeft(2, '0');
 
-String _toAsciiSafe(String input) => input.replaceAll(RegExp(r'[^\x20-\x7E]'), '?');
+String _toAsciiSafe(String input) =>
+    input.replaceAll(RegExp(r'[^\x20-\x7E]'), '?');

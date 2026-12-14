@@ -42,76 +42,74 @@ class GalleryScreen extends StatelessWidget {
       body: isLoading && photos.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : photos.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.view_in_ar,
-                          size: 64,
-                          color: scheme.primary.withValues(alpha: 0.75),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Aún no tienes fotos con AR',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Coloca un cubo 3D, planeta Saturno, pin GPS, gafas cyber o cualquier objeto AR sobre la cámara y captura tu foto.',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton.icon(
-                          onPressed: onGoToCamera,
-                          icon: const Icon(Icons.camera_alt_outlined),
-                          label: const Text('Abrir Cámara AR'),
-                        ),
-                      ],
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.view_in_ar,
+                      size: 64,
+                      color: scheme.primary.withValues(alpha: 0.75),
                     ),
-                  ),
-                )
-              : RefreshIndicator(
-                  onRefresh: onRefresh,
-                  child: GridView.builder(
-                    padding: const EdgeInsets.all(14),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 0.76,
-                        ),
-                    itemCount: photos.length,
-                    itemBuilder: (context, index) {
-                      final photo = photos[index];
-                      return _ArPhotoCard(
-                        photo: photo,
-                        storageService: storageService,
-                        onTap: () async {
-                          final deleted = await Navigator.of(context)
-                              .push<bool>(
-                                MaterialPageRoute(
-                                  builder: (_) => PhotoDetailScreen(
-                                    photo: photo,
-                                    storageService: storageService,
-                                    onDelete: onDeletePhoto,
-                                  ),
-                                ),
-                              );
-                          if (deleted == true) {
-                            await onRefresh();
-                          }
-                        },
-                      );
-                    },
-                  ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Aún no tienes fotos con AR',
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Coloca un cubo 3D, planeta Saturno, pin GPS, gafas cyber o cualquier objeto AR sobre la cámara y captura tu foto.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: onGoToCamera,
+                      icon: const Icon(Icons.camera_alt_outlined),
+                      label: const Text('Abrir Cámara AR'),
+                    ),
+                  ],
                 ),
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: onRefresh,
+              child: GridView.builder(
+                padding: const EdgeInsets.all(14),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 0.76,
+                ),
+                itemCount: photos.length,
+                itemBuilder: (context, index) {
+                  final photo = photos[index];
+                  return _ArPhotoCard(
+                    photo: photo,
+                    storageService: storageService,
+                    onTap: () async {
+                      final deleted = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(
+                          builder: (_) => PhotoDetailScreen(
+                            photo: photo,
+                            storageService: storageService,
+                            onDelete: onDeletePhoto,
+                          ),
+                        ),
+                      );
+                      if (deleted == true) {
+                        await onRefresh();
+                      }
+                    },
+                  );
+                },
+              ),
+            ),
     );
   }
 }

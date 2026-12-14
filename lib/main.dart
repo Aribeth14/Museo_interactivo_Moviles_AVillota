@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/museum_home_screen.dart';
@@ -37,4 +36,3 @@ class FotosArApp extends StatelessWidget {
     );
   }
 }
-

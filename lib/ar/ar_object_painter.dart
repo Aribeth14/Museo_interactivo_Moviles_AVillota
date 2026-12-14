@@ -34,8 +34,12 @@ class ArScenePainter extends CustomPainter {
     if (baseUnit <= 0) return;
 
     for (final obj in objects) {
-      final parallaxX = applyParallax ? orientation.yaw * size.width * 0.035 : 0.0;
-      final parallaxY = applyParallax ? orientation.pitch * size.height * 0.035 : 0.0;
+      final parallaxX = applyParallax
+          ? orientation.yaw * size.width * 0.035
+          : 0.0;
+      final parallaxY = applyParallax
+          ? orientation.pitch * size.height * 0.035
+          : 0.0;
 
       final center = Offset(
         obj.normalizedX * size.width + parallaxX,
@@ -90,14 +94,7 @@ void _paintObject({
     case ArObjectType.valdiviaVenus:
     case ArObjectType.chorreraVessel:
     case ArObjectType.mantenaSeat:
-      MuseumMeshes.paint(
-        canvas,
-        objSize,
-        obj.type,
-        orientation,
-        phase,
-        alpha,
-      );
+      MuseumMeshes.paint(canvas, objSize, obj.type, orientation, phase, alpha);
     case ArObjectType.holoCube:
       _paintHoloCube3d(canvas, objSize, orientation, phase, alpha);
     case ArObjectType.crystal:
@@ -105,7 +102,15 @@ void _paintObject({
     case ArObjectType.saturn:
       _paintSaturn3d(canvas, objSize, orientation, phase, alpha);
     case ArObjectType.gpsPin:
-      _paintGpsPin3d(canvas, objSize, orientation, phase, alpha, gps, obj.customLabel);
+      _paintGpsPin3d(
+        canvas,
+        objSize,
+        orientation,
+        phase,
+        alpha,
+        gps,
+        obj.customLabel,
+      );
     case ArObjectType.robotBuddy:
       _paintRobotBuddy(canvas, objSize, orientation, phase, alpha);
     case ArObjectType.crown:
@@ -130,7 +135,13 @@ void _paintHoloCube3d(
   final origin = Offset(0, floatY);
 
   // Soft ground shadow ellipse
-  _paintGroundShadow(canvas, Offset(0, size * 0.56), size * 0.42, size * 0.12, alpha);
+  _paintGroundShadow(
+    canvas,
+    Offset(0, size * 0.56),
+    size * 0.42,
+    size * 0.12,
+    alpha,
+  );
 
   const vertices = <Vec3>[
     Vec3(-1, -1, -1),
@@ -225,7 +236,13 @@ void _paintCrystal3d(
   final floatY = math.sin(phase * 2 * math.pi) * size * 0.05;
   final origin = Offset(0, floatY);
 
-  _paintGroundShadow(canvas, Offset(0, size * 0.58), size * 0.36, size * 0.1, alpha);
+  _paintGroundShadow(
+    canvas,
+    Offset(0, size * 0.58),
+    size * 0.36,
+    size * 0.1,
+    alpha,
+  );
 
   const vertices = <Vec3>[
     Vec3(0, -1.35, 0), // top apex
@@ -268,10 +285,9 @@ void _paintCrystal3d(
     });
 
   for (final face in sorted) {
-    final normal =
-        (rotated[face[1]] - rotated[face[0]])
-            .cross(rotated[face[2]] - rotated[face[0]])
-            .normalized();
+    final normal = (rotated[face[1]] - rotated[face[0]])
+        .cross(rotated[face[2]] - rotated[face[0]])
+        .normalized();
     final shade = (normal.dot(lightDir).abs() * 0.75 + 0.25).clamp(0.2, 1.0);
 
     final path = Path()
@@ -314,7 +330,13 @@ void _paintSaturn3d(
   final center = Offset(0, floatY);
   final planetRadius = size * 0.31;
 
-  _paintGroundShadow(canvas, Offset(0, size * 0.54), size * 0.45, size * 0.11, alpha);
+  _paintGroundShadow(
+    canvas,
+    Offset(0, size * 0.54),
+    size * 0.45,
+    size * 0.11,
+    alpha,
+  );
 
   final ringTiltX = 1.15 + orientation.pitch * 0.45;
   final ringTiltZ = -0.32 + orientation.roll * 0.45;
@@ -422,7 +444,8 @@ void _paintGpsPin3d(
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = (size * 0.018).clamp(1.2, 7.0)
-        ..color = const Color(0xFF34D399).withValues(alpha: (1.0 - t) * 0.8 * alpha),
+        ..color = const Color(0xFF34D399)
+            .withValues(alpha: (1.0 - t) * 0.8 * alpha),
     );
   }
 
@@ -452,7 +475,12 @@ void _paintGpsPin3d(
     )
     ..close();
 
-  final bounds = Rect.fromLTWH(-headRadius, pinTop.dy - headRadius, headRadius * 2, size * 0.85);
+  final bounds = Rect.fromLTWH(
+    -headRadius,
+    pinTop.dy - headRadius,
+    headRadius * 2,
+    size * 0.85,
+  );
   canvas.drawPath(
     path,
     Paint()
@@ -511,7 +539,13 @@ void _paintRobotBuddy(
   final bob = math.sin(phase * 2 * math.pi) * size * 0.045;
   final center = Offset(0, bob);
 
-  _paintGroundShadow(canvas, Offset(0, size * 0.56), size * 0.34, size * 0.09, alpha);
+  _paintGroundShadow(
+    canvas,
+    Offset(0, size * 0.56),
+    size * 0.34,
+    size * 0.09,
+    alpha,
+  );
 
   // Thruster glow under robot
   final flameH = size * (0.14 + 0.04 * math.sin(phase * 8 * math.pi));
@@ -585,7 +619,8 @@ void _paintRobotBuddy(
   // Glowing cyan eyes shifting subtly with device yaw/pitch
   final eyeShiftX = orientation.yaw.clamp(-0.6, 0.6) * size * 0.05;
   final eyeShiftY = orientation.pitch.clamp(-0.6, 0.6) * size * 0.03;
-  final eyePaint = Paint()..color = const Color(0xFF00E5FF).withValues(alpha: alpha);
+  final eyePaint = Paint()
+    ..color = const Color(0xFF00E5FF).withValues(alpha: alpha);
   canvas.drawCircle(
     Offset(-size * 0.11 + eyeShiftX, center.dy - size * 0.02 + eyeShiftY),
     size * 0.052,
@@ -656,7 +691,11 @@ void _paintCrown(Canvas canvas, double size, double alpha) {
 
   // Crown base band
   final bandRect = RRect.fromRectAndRadius(
-    Rect.fromCenter(center: Offset(0, h * 0.36), width: w * 0.88, height: h * 0.16),
+    Rect.fromCenter(
+      center: Offset(0, h * 0.36),
+      width: w * 0.88,
+      height: h * 0.16,
+    ),
     Radius.circular(size * 0.04),
   );
   canvas.drawRRect(
@@ -789,15 +828,33 @@ void _paintHudCard(
     ..strokeWidth = (size * 0.026).clamp(2.0, 10.0)
     ..strokeCap = StrokeCap.square
     ..color = const Color(0xFF00E5FF).withValues(alpha: alpha);
-  canvas.drawLine(rect.topLeft, rect.topLeft + Offset(cornerLen, 0), accentPaint);
-  canvas.drawLine(rect.topLeft, rect.topLeft + Offset(0, cornerLen), accentPaint);
-  canvas.drawLine(rect.bottomRight, rect.bottomRight - Offset(cornerLen, 0), accentPaint);
-  canvas.drawLine(rect.bottomRight, rect.bottomRight - Offset(0, cornerLen), accentPaint);
+  canvas.drawLine(
+    rect.topLeft,
+    rect.topLeft + Offset(cornerLen, 0),
+    accentPaint,
+  );
+  canvas.drawLine(
+    rect.topLeft,
+    rect.topLeft + Offset(0, cornerLen),
+    accentPaint,
+  );
+  canvas.drawLine(
+    rect.bottomRight,
+    rect.bottomRight - Offset(cornerLen, 0),
+    accentPaint,
+  );
+  canvas.drawLine(
+    rect.bottomRight,
+    rect.bottomRight - Offset(0, cornerLen),
+    accentPaint,
+  );
 
   final title = (customLabel != null && customLabel.isNotEmpty)
       ? customLabel.toUpperCase()
       : 'AR TELEMETRY';
-  final coords = gps != null ? 'GPS: ${gps.formattedShort}' : 'GPS: BUSCANDO...';
+  final coords = gps != null
+      ? 'GPS: ${gps.formattedShort}'
+      : 'GPS: BUSCANDO...';
   final tilt =
       'PITCH ${orientation.pitchDegrees.toStringAsFixed(0)}°  •  ROLL ${orientation.rollDegrees.toStringAsFixed(0)}°';
 
@@ -926,10 +983,26 @@ void _paintSelectionReticle(Canvas canvas, double size, Color accent) {
 
   // 4 corner brackets
   final corners = <List<Offset>>[
-    [Offset(-half, -half + corner), Offset(-half, -half), Offset(-half + corner, -half)],
-    [Offset(half - corner, -half), Offset(half, -half), Offset(half, -half + corner)],
-    [Offset(half, half - corner), Offset(half, half), Offset(half - corner, half)],
-    [Offset(-half + corner, half), Offset(-half, half), Offset(-half, half - corner)],
+    [
+      Offset(-half, -half + corner),
+      Offset(-half, -half),
+      Offset(-half + corner, -half),
+    ],
+    [
+      Offset(half - corner, -half),
+      Offset(half, -half),
+      Offset(half, -half + corner),
+    ],
+    [
+      Offset(half, half - corner),
+      Offset(half, half),
+      Offset(half - corner, half),
+    ],
+    [
+      Offset(-half + corner, half),
+      Offset(-half, half),
+      Offset(-half, half - corner),
+    ],
   ];
 
   for (final pts in corners) {
@@ -943,15 +1016,14 @@ void _paintSelectionReticle(Canvas canvas, double size, Color accent) {
 
 /// Optional perspective AR scanning floor grid that tilts smoothly with device sensors.
 class ArPlaneGridPainter extends CustomPainter {
-  const ArPlaneGridPainter({
-    required this.orientation,
-  });
+  const ArPlaneGridPainter({required this.orientation});
 
   final ArOrientation orientation;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final horizonY = size.height * (0.56 + orientation.pitch * 0.14).clamp(0.35, 0.75);
+    final horizonY =
+        size.height * (0.56 + orientation.pitch * 0.14).clamp(0.35, 0.75);
     final vanishX = size.width * (0.5 + orientation.yaw * 0.12).clamp(0.2, 0.8);
 
     canvas.save();
@@ -969,7 +1041,11 @@ class ArPlaneGridPainter extends CustomPainter {
       final t = i / rows;
       final y = horizonY + (t * t) * (size.height - horizonY);
       paint.color = const Color(0xFF00E5FF).withValues(alpha: 0.08 + t * 0.18);
-      canvas.drawLine(Offset(-size.width * 0.2, y), Offset(size.width * 1.2, y), paint);
+      canvas.drawLine(
+        Offset(-size.width * 0.2, y),
+        Offset(size.width * 1.2, y),
+        paint,
+      );
     }
 
     // Radial perspective lines converging at vanishing point

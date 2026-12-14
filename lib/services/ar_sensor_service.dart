@@ -24,11 +24,7 @@ class ArSensorService {
     void emit() {
       if (!controller.isClosed) {
         controller.add(
-          ArOrientation(
-            pitch: smoothPitch,
-            yaw: smoothYaw,
-            roll: smoothRoll,
-          ),
+          ArOrientation(pitch: smoothPitch, yaw: smoothYaw, roll: smoothRoll),
         );
       }
     }
@@ -36,47 +32,48 @@ class ArSensorService {
     controller = StreamController<ArOrientation>(
       onListen: () {
         try {
-          accelSub = accelerometerEventStream(
-            samplingPeriod: const Duration(milliseconds: 32),
-          ).listen(
-            (event) {
-              // Convert gravity vector to phone pitch & roll while held upright.
-              final targetPitch = math.atan2(
-                event.z,
-                math.sqrt(event.x * event.x + event.y * event.y),
-              );
-              final targetRoll = math.atan2(event.x, event.y);
+          accelSub =
+              accelerometerEventStream(
+                samplingPeriod: const Duration(milliseconds: 32),
+              ).listen(
+                (event) {
+                  // Convert gravity vector to phone pitch & roll while held upright.
+                  final targetPitch = math.atan2(
+                    event.z,
+                    math.sqrt(event.x * event.x + event.y * event.y),
+                  );
+                  final targetRoll = math.atan2(event.x, event.y);
 
-              const alpha = 0.16;
-              smoothPitch =
-                  smoothPitch + (targetPitch.clamp(-1.0, 1.0) - smoothPitch) * alpha;
-              smoothRoll =
-                  smoothRoll + (targetRoll.clamp(-1.0, 1.0) - smoothRoll) * alpha;
-              emit();
-            },
-            onError: (_) {
-              // Ignore unsupported sensor errors on desktop/web.
-            },
-          );
+                  const alpha = 0.16;
+                  smoothPitch =
+                      smoothPitch +
+                      (targetPitch.clamp(-1.0, 1.0) - smoothPitch) * alpha;
+                  smoothRoll =
+                      smoothRoll +
+                      (targetRoll.clamp(-1.0, 1.0) - smoothRoll) * alpha;
+                  emit();
+                },
+                onError: (_) {
+                  // Ignore unsupported sensor errors on desktop/web.
+                },
+              );
         } catch (_) {}
 
         try {
-          gyroSub = gyroscopeEventStream(
-            samplingPeriod: const Duration(milliseconds: 32),
-          ).listen(
-            (event) {
-              final now = DateTime.now();
-              final dt = now.difference(lastGyroTime).inMicroseconds / 1e6;
-              lastGyroTime = now;
-              if (dt > 0 && dt < 0.25) {
-                // Gently integrate horizontal yaw with mild drift centering.
-                smoothYaw = (smoothYaw + event.y * dt * 0.9) * 0.992;
-                smoothYaw = smoothYaw.clamp(-1.2, 1.2);
-                emit();
-              }
-            },
-            onError: (_) {},
-          );
+          gyroSub =
+              gyroscopeEventStream(
+                samplingPeriod: const Duration(milliseconds: 32),
+              ).listen((event) {
+                final now = DateTime.now();
+                final dt = now.difference(lastGyroTime).inMicroseconds / 1e6;
+                lastGyroTime = now;
+                if (dt > 0 && dt < 0.25) {
+                  // Gently integrate horizontal yaw with mild drift centering.
+                  smoothYaw = (smoothYaw + event.y * dt * 0.9) * 0.992;
+                  smoothYaw = smoothYaw.clamp(-1.2, 1.2);
+                  emit();
+                }
+              }, onError: (_) {});
         } catch (_) {}
       },
       onCancel: () async {

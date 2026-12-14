@@ -25,9 +25,7 @@ class GpsStatusPill extends StatelessWidget {
 
     if (gps != null) {
       indicatorColor = const Color(0xFF34D399);
-      final acc = gps!.accuracy != null
-          ? ' (±${gps!.accuracy!.round()}m)'
-          : '';
+      final acc = gps!.accuracy != null ? ' (±${gps!.accuracy!.round()}m)' : '';
       label = '${gps!.formattedShort}$acc';
     } else if (isLoading) {
       indicatorColor = const Color(0xFFFBBF24);

@@ -24,9 +24,7 @@ class SavePhotoOutcome {
 /// - Android / iOS: saves locally and exports to device Photos album `FotosAR`.
 /// - Web: keeps photos in session memory and downloads standard EXIF JPEGs via Blob.
 class PhotoStorageService {
-  const PhotoStorageService({
-    this.processor = const PhotoProcessorService(),
-  });
+  const PhotoStorageService({this.processor = const PhotoProcessorService()});
 
   final PhotoProcessorService processor;
 

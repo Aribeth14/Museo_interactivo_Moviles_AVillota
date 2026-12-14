@@ -70,9 +70,6 @@ abstract final class Ar3dMath {
   }) {
     final denom = (cameraDistance - point.z).clamp(0.8, 20.0);
     final factor = (cameraDistance / denom) * scale;
-    return Offset(
-      origin.dx + point.x * factor,
-      origin.dy + point.y * factor,
-    );
+    return Offset(origin.dx + point.x * factor, origin.dy + point.y * factor);
   }
 }

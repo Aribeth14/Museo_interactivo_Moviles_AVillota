@@ -47,8 +47,9 @@ class _ArInteractiveStageState extends State<ArInteractiveStage> {
     // Hit test from top-most (last drawn) to bottom-most.
     for (var i = widget.objects.length - 1; i >= 0; i--) {
       final obj = widget.objects[i];
-      final parallaxX =
-          widget.applyParallax ? widget.orientation.yaw * size.width * 0.035 : 0.0;
+      final parallaxX = widget.applyParallax
+          ? widget.orientation.yaw * size.width * 0.035
+          : 0.0;
       final parallaxY = widget.applyParallax
           ? widget.orientation.pitch * size.height * 0.035
           : 0.0;
@@ -107,8 +108,14 @@ class _ArInteractiveStageState extends State<ArInteractiveStage> {
             if (size.width <= 0 || size.height <= 0) return;
 
             final delta = details.localFocalPoint - startFocal;
-            final nextX = (_startNormX + delta.dx / size.width).clamp(0.05, 0.95);
-            final nextY = (_startNormY + delta.dy / size.height).clamp(0.05, 0.95);
+            final nextX = (_startNormX + delta.dx / size.width).clamp(
+              0.05,
+              0.95,
+            );
+            final nextY = (_startNormY + delta.dy / size.height).clamp(
+              0.05,
+              0.95,
+            );
             final nextScale = (_startScale * details.scale).clamp(0.35, 2.8);
             final nextRotation = _startRotation + details.rotation;
 

@@ -5,19 +5,10 @@ import 'package:geolocator/geolocator.dart';
 
 import '../models/gps_metadata.dart';
 
-enum LocationAccessStatus {
-  granted,
-  serviceDisabled,
-  denied,
-  deniedForever,
-}
+enum LocationAccessStatus { granted, serviceDisabled, denied, deniedForever }
 
 class LocationResult {
-  const LocationResult({
-    required this.status,
-    this.gps,
-    this.errorMessage,
-  });
+  const LocationResult({required this.status, this.gps, this.errorMessage});
 
   final LocationAccessStatus status;
   final GpsMetadata? gps;
